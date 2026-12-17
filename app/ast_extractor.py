@@ -3,18 +3,12 @@ app/ast_extractor.py
 ─────────────────────────────────────────────────────────────────────────────
 AST-based deprecated code locator.
 
-Responsibilities:
-  • Use Python's built-in `ast` module to parse source files.
-  • Walk the AST to find exact line numbers of:
-      – Deprecated import statements  (ImportFrom, Import nodes)
-      – Deprecated function/method calls  (Call nodes via Attribute chains)
-      – Deprecated method calls on model instances  (.dict(), .json(), etc.)
-      – Deprecated global assignments  (openai.api_key = ...)
-  • Extract only the relevant 15–30 lines of context around each hit.
-  • Return structured DeprecationHit objects for the patcher.
-
-This scoping strategy sends the LLM only a small code slice, cutting token
-costs by 90%+ and preventing unintended full-file rewrites.
+Enhancements in this version:
+  • Wider context window for multi-line rewrites (requires_client_init rules
+    get CONTEXT_LINES_BEFORE=0, CONTEXT_LINES_AFTER=20 to include full call).
+  • Method-call detection for .dict(), .json(), .parse_obj() on any object.
+  • Assignment detection for pydantic class Config nested class.
+  • Deduplication respects context windows, not just node ranges.
 """
 
 from __future__ import annotations
@@ -26,12 +20,16 @@ from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
-# Lines of context to include above/below a detected hit
+# Default context padding
 CONTEXT_LINES_BEFORE = 5
-CONTEXT_LINES_AFTER = 10
+CONTEXT_LINES_AFTER  = 15
+
+# Extra padding for rules that require injecting a client init line above
+CLIENT_INIT_LINES_BEFORE = 2
+CLIENT_INIT_LINES_AFTER  = 25
 
 
-# ─── Data Models ──────────────────────────────────────────────────────────────
+# ─── Data Model ───────────────────────────────────────────────────────────────
 
 @dataclass
 class DeprecationHit:
@@ -63,14 +61,12 @@ class DeprecationHit:
 # ─── AST Visitor ──────────────────────────────────────────────────────────────
 
 class DeprecationVisitor(ast.NodeVisitor):
-    """
-    Walks a parsed AST and records nodes that match deprecated patterns.
-    """
+    """Walks a parsed AST and records nodes that match deprecated patterns."""
 
     def __init__(self, rules: list[dict], source_lines: list[str]):
         self.rules = rules
         self.source_lines = source_lines
-        self.hits: list[tuple[ast.AST, dict]] = []   # (node, rule)
+        self.hits: list[tuple[ast.AST, dict]] = []
 
     # ── Import detection ──────────────────────────────────────────────────────
 
@@ -79,19 +75,16 @@ class DeprecationVisitor(ast.NodeVisitor):
         if node.module is None:
             self.generic_visit(node)
             return
-
         for rule in self.rules:
             if rule.get("pattern_type") not in ("import", "decorator_import"):
                 continue
             deprecated = rule.get("deprecated_call", "")
-            # Match "from <module> import <name>"
             if f"from {node.module} import" in deprecated:
                 for alias in node.names:
                     full_import = f"from {node.module} import {alias.name}"
                     if full_import in deprecated or alias.name in deprecated:
                         self.hits.append((node, rule))
                         break
-
         self.generic_visit(node)
 
     def visit_Import(self, node: ast.Import) -> None:
@@ -103,17 +96,31 @@ class DeprecationVisitor(ast.NodeVisitor):
                     self.hits.append((node, rule))
         self.generic_visit(node)
 
-    # ── Attribute call detection ───────────────────────────────────────────────
+    # ── Attribute / method call detection ─────────────────────────────────────
 
     def visit_Call(self, node: ast.Call) -> None:
-        """Detect: openai.ChatCompletion.create(...), model.dict(), etc."""
+        """
+        Detect:
+          • openai.ChatCompletion.create(...)
+          • model.dict() / model.json() / model.parse_obj()
+          • MyModel.parse_obj(data)
+        """
         call_str = self._attr_chain(node.func)
         if call_str:
             for rule in self.rules:
                 deprecated = rule.get("deprecated_call", "")
-                if deprecated and deprecated in call_str:
+                if not deprecated:
+                    continue
+                # Full chain match (openai.ChatCompletion.create)
+                if deprecated in call_str:
                     self.hits.append((node, rule))
-
+                    continue
+                # Suffix match for method_call rules (.dict(), .json(), etc.)
+                if rule.get("pattern_type") == "method_call":
+                    # Match any expression ending with the deprecated method
+                    method = deprecated.lstrip(".")
+                    if call_str.endswith(f".{method}") or call_str == method:
+                        self.hits.append((node, rule))
         self.generic_visit(node)
 
     def visit_Assign(self, node: ast.Assign) -> None:
@@ -128,14 +135,29 @@ class DeprecationVisitor(ast.NodeVisitor):
                             self.hits.append((node, rule))
         self.generic_visit(node)
 
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        """
+        Detect pydantic v1 nested Config class:
+          class MyModel(BaseModel):
+              class Config:
+                  orm_mode = True
+        """
+        for rule in self.rules:
+            if rule.get("pattern_type") != "nested_class":
+                continue
+            deprecated = rule.get("deprecated_call", "")
+            # Look for inner class named "Config" inside any class body
+            for item in node.body:
+                if isinstance(item, ast.ClassDef) and item.name == "Config":
+                    if "class Config:" in deprecated or "Config" in deprecated:
+                        self.hits.append((item, rule))
+        self.generic_visit(node)
+
     # ── Helpers ───────────────────────────────────────────────────────────────
 
     @staticmethod
     def _attr_chain(node: ast.expr) -> str:
-        """
-        Recursively reconstruct dotted attribute chains from AST nodes.
-        e.g.  openai.ChatCompletion.create  →  "openai.ChatCompletion.create"
-        """
+        """Reconstruct dotted attribute chain: openai.ChatCompletion.create"""
         if isinstance(node, ast.Attribute):
             parent = DeprecationVisitor._attr_chain(node.value)
             return f"{parent}.{node.attr}" if parent else node.attr
@@ -150,20 +172,27 @@ def _extract_context(
     source_lines: list[str],
     lineno: int,
     end_lineno: int,
+    requires_client_init: bool = False,
 ) -> tuple[int, int, str]:
     """
-    Return (context_start, context_end, snippet) for a node spanning
-    [lineno, end_lineno] (both 1-indexed).
+    Return (context_start, context_end, snippet).
 
-    Pads with CONTEXT_LINES_BEFORE lines above and CONTEXT_LINES_AFTER below,
-    clamped to file boundaries.
+    Rules that require injecting a client init line get a wider window so the
+    LLM sees enough surrounding code to place it correctly.
     """
     total = len(source_lines)
-    start = max(1, lineno - CONTEXT_LINES_BEFORE)
-    end = min(total, end_lineno + CONTEXT_LINES_AFTER)
 
-    snippet_lines = source_lines[start - 1 : end]  # convert to 0-indexed slice
-    # Dedent so the LLM doesn't have to handle deep indentation
+    if requires_client_init:
+        before = CLIENT_INIT_LINES_BEFORE
+        after  = CLIENT_INIT_LINES_AFTER
+    else:
+        before = CONTEXT_LINES_BEFORE
+        after  = CONTEXT_LINES_AFTER
+
+    start = max(1, lineno - before)
+    end   = min(total, end_lineno + after)
+
+    snippet_lines = source_lines[start - 1 : end]
     snippet = textwrap.dedent("".join(snippet_lines))
 
     return start, end, snippet
@@ -173,21 +202,21 @@ def _extract_context(
 
 def _deduplicate_hits(hits: list[DeprecationHit]) -> list[DeprecationHit]:
     """
-    Remove hits whose line ranges overlap — keep the first (outermost) match.
-    This prevents the LLM from receiving the same code block twice when both
-    an import and a call are detected in the same region.
+    Remove hits whose *context windows* overlap — keep the first (outermost).
+    Using context windows (not just node ranges) prevents the LLM from
+    receiving overlapping code blocks that would produce conflicting patches.
     """
     seen_ranges: list[tuple[int, int]] = []
     deduped: list[DeprecationHit] = []
 
     for hit in sorted(hits, key=lambda h: h.lineno):
         overlaps = any(
-            not (hit.end_lineno < s or hit.lineno > e)
+            not (hit.context_end_line < s or hit.context_start_line > e)
             for s, e in seen_ranges
         )
         if not overlaps:
             deduped.append(hit)
-            seen_ranges.append((hit.lineno, hit.end_lineno))
+            seen_ranges.append((hit.context_start_line, hit.context_end_line))
 
     return deduped
 
@@ -200,18 +229,8 @@ def extract_deprecations(
     matched_rules: list[dict],
 ) -> list[DeprecationHit]:
     """
-    Parse `source_code` and return a list of DeprecationHit objects, one per
-    distinct deprecated usage.
-
-    Args:
-        file_path:     The repo-relative file path (for logging/PR context).
-        source_code:   Full Python source text.
-        matched_rules: Rules pre-filtered by scanner.py (already confirmed to
-                       match via string search — AST provides exact line numbers).
-
-    Returns:
-        List of DeprecationHit objects, deduplicated and sorted by line number.
-        Returns [] if the file cannot be parsed (syntax errors etc.).
+    Parse source_code and return deduplicated DeprecationHit objects.
+    Returns [] if the file cannot be parsed.
     """
     try:
         tree = ast.parse(source_code, filename=file_path)
@@ -220,7 +239,6 @@ def extract_deprecations(
         return []
 
     source_lines = source_code.splitlines(keepends=True)
-    # Ensure last line has a newline for consistent slicing
     if source_lines and not source_lines[-1].endswith("\n"):
         source_lines[-1] += "\n"
 
@@ -230,14 +248,16 @@ def extract_deprecations(
     hits: list[DeprecationHit] = []
 
     for node, rule in visitor.hits:
-        lineno: int = getattr(node, "lineno", 1)
+        lineno: int     = getattr(node, "lineno", 1)
         end_lineno: int = getattr(node, "end_lineno", lineno)
 
-        ctx_start, ctx_end, snippet = _extract_context(source_lines, lineno, end_lineno)
+        requires_client_init = bool(rule.get("requires_client_init", False))
+        ctx_start, ctx_end, snippet = _extract_context(
+            source_lines, lineno, end_lineno,
+            requires_client_init=requires_client_init,
+        )
 
-        # Resolve migration guide — stored at library level in deprecations.json
-        # but rules carry a _library key injected by scanner.py
-        library = rule.get("_library", "")
+        library        = rule.get("_library", "")
         migration_guide = rule.get("migration_guide", "")
 
         hit = DeprecationHit(
@@ -258,8 +278,8 @@ def extract_deprecations(
         )
         hits.append(hit)
         logger.debug(
-            "Hit [%s] in %s at line %d–%d",
-            rule.get("id"), file_path, lineno, end_lineno,
+            "Hit [%s] in %s at line %d–%d (ctx %d–%d)",
+            rule.get("id"), file_path, lineno, end_lineno, ctx_start, ctx_end,
         )
 
     deduped = _deduplicate_hits(hits)

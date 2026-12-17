@@ -3,16 +3,11 @@ app/scanner.py
 ─────────────────────────────────────────────────────────────────────────────
 Repository scanner — no git clone required.
 
-Responsibilities:
-  1. Read `requirements.txt` from the repo via GitHub Contents API.
-  2. Parse installed package versions and compare against known deprecated
-     versions in rules/deprecations.json.
-  3. Traverse the entire repo file tree (via git tree API) and collect all
-     Python (.py) file paths.
-  4. Return a list of ScanResult objects indicating which files need patching.
-
-All operations use authenticated GitHub REST API calls only — stateless and
-disk-free.
+Enhancements in this version:
+  • Parses pyproject.toml [tool.poetry.dependencies] and [project.dependencies].
+  • Parses setup.cfg [options] install_requires.
+  • Falls back through all known requirements file locations.
+  • Normalises package names consistently (hyphens → underscores).
 """
 
 from __future__ import annotations
@@ -30,7 +25,6 @@ from github.Repository import Repository
 
 logger = logging.getLogger(__name__)
 
-# Path to the bundled deprecation rules
 RULES_PATH = Path(__file__).parent.parent / "rules" / "deprecations.json"
 
 
@@ -39,51 +33,48 @@ RULES_PATH = Path(__file__).parent.parent / "rules" / "deprecations.json"
 @dataclass
 class RepoFile:
     """A Python file discovered in the repository."""
-    path: str           # e.g. "src/app/client.py"
-    sha: str            # blob SHA (used to fetch raw content)
-    size: int           # bytes
+    path: str
+    sha: str
+    size: int
 
 
 @dataclass
 class ScanResult:
     """A file that contains at least one deprecated pattern."""
     repo_file: RepoFile
-    matched_rules: list[dict]   # rules from deprecations.json that matched
-    raw_content: str = ""       # populated after fetch_file_content()
+    matched_rules: list[dict]
+    raw_content: str = ""
 
 
 # ─── Rules Loader ─────────────────────────────────────────────────────────────
 
 def load_deprecation_rules() -> dict:
-    """Load and return the full deprecations.json ruleset."""
     with RULES_PATH.open() as fh:
         return json.load(fh)
 
 
 def get_active_library_names(rules: dict) -> set[str]:
-    """Return the set of library names we care about (e.g. {'openai', 'langchain'})."""
     return set(rules.get("libraries", {}).keys())
+
+
+# ─── Package name normaliser ──────────────────────────────────────────────────
+
+def _normalise(name: str) -> str:
+    """Lowercase, replace hyphens/dots with underscores."""
+    return name.lower().replace("-", "_").replace(".", "_")
 
 
 # ─── requirements.txt Parser ──────────────────────────────────────────────────
 
 _REQ_PATTERN = re.compile(
-    r"^(?P<name>[A-Za-z0-9_\-\.]+)"   # package name
-    r"(?:[=~!<>]+(?P<version>[^\s;]+))?",  # optional version specifier
+    r"^(?P<name>[A-Za-z0-9_\-\.]+)"
+    r"(?:[=~!<>]+(?P<version>[^\s;,]+))?",
     re.MULTILINE,
 )
 
 
 def parse_requirements(content: str) -> dict[str, Optional[str]]:
-    """
-    Parse a requirements.txt string into {package_name: version_or_None}.
-
-    Handles common formats:
-      openai==0.28.0
-      langchain>=0.1,<0.2
-      pydantic          (no pin)
-      -r other.txt      (skipped)
-    """
+    """Parse requirements.txt into {normalised_name: version_or_None}."""
     packages: dict[str, Optional[str]] = {}
     for line in content.splitlines():
         line = line.strip()
@@ -91,37 +82,112 @@ def parse_requirements(content: str) -> dict[str, Optional[str]]:
             continue
         m = _REQ_PATTERN.match(line)
         if m:
-            name = m.group("name").lower().replace("-", "_").replace(".", "_")
-            packages[name] = m.group("version")
+            packages[_normalise(m.group("name"))] = m.group("version")
     return packages
+
+
+# ─── pyproject.toml Parser ────────────────────────────────────────────────────
+
+def parse_pyproject_toml(content: str) -> dict[str, Optional[str]]:
+    """
+    Extract dependencies from pyproject.toml without installing tomllib/tomli.
+    Supports both PEP-621 [project.dependencies] and Poetry
+    [tool.poetry.dependencies] formats using simple regex scanning.
+    """
+    packages: dict[str, Optional[str]] = {}
+
+    # PEP-621: dependencies = ["openai>=1.0", "langchain"]
+    pep621_block = re.search(
+        r'\[project\].*?dependencies\s*=\s*\[(.*?)\]',
+        content, re.DOTALL,
+    )
+    if pep621_block:
+        for m in _REQ_PATTERN.finditer(pep621_block.group(1)):
+            packages[_normalise(m.group("name"))] = m.group("version")
+
+    # Poetry: [tool.poetry.dependencies] openai = "^1.0"
+    poetry_block = re.search(
+        r'\[tool\.poetry\.dependencies\](.*?)(?=\[|\Z)',
+        content, re.DOTALL,
+    )
+    if poetry_block:
+        for line in poetry_block.group(1).splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or line.startswith("["):
+                continue
+            kv = re.match(r'^([A-Za-z0-9_\-\.]+)\s*=\s*["\'^~>=<]*([\d\.]+)?', line)
+            if kv:
+                packages[_normalise(kv.group(1))] = kv.group(2)
+
+    return packages
+
+
+# ─── setup.cfg Parser ─────────────────────────────────────────────────────────
+
+def parse_setup_cfg(content: str) -> dict[str, Optional[str]]:
+    """Extract install_requires from setup.cfg."""
+    packages: dict[str, Optional[str]] = {}
+    in_requires = False
+    for line in content.splitlines():
+        stripped = line.strip()
+        if stripped.lower() == "install_requires":
+            in_requires = True
+            continue
+        if in_requires:
+            if stripped.startswith("[") or (stripped and not stripped.startswith(" ") and not stripped.startswith("\t") and "=" not in line):
+                in_requires = False
+                continue
+            m = _REQ_PATTERN.match(stripped)
+            if m:
+                packages[_normalise(m.group("name"))] = m.group("version")
+    return packages
+
+
+# ─── Unified Requirements Fetcher ─────────────────────────────────────────────
+
+_REQUIREMENTS_FILES = [
+    ("requirements.txt",          parse_requirements),
+    ("requirements/base.txt",     parse_requirements),
+    ("requirements/prod.txt",     parse_requirements),
+    ("requirements/common.txt",   parse_requirements),
+    ("pyproject.toml",            parse_pyproject_toml),
+    ("setup.cfg",                 parse_setup_cfg),
+]
 
 
 def fetch_requirements(repo: Repository, ref: str = "HEAD") -> dict[str, Optional[str]]:
     """
-    Fetch and parse requirements.txt from the repository root.
-    Returns an empty dict if the file doesn't exist.
+    Try each known requirements file in order, merge results.
+    Returns combined {normalised_name: version} dict.
     """
-    for filename in ("requirements.txt", "requirements/base.txt", "requirements/prod.txt"):
+    all_packages: dict[str, Optional[str]] = {}
+
+    for filename, parser in _REQUIREMENTS_FILES:
         try:
             content_file = repo.get_contents(filename, ref=ref)
             raw = base64.b64decode(content_file.content).decode("utf-8")
-            logger.info("Found %s in repo %s", filename, repo.full_name)
-            return parse_requirements(raw)
+            parsed = parser(raw)
+            if parsed:
+                logger.info("Found %s in repo %s (%d deps)", filename, repo.full_name, len(parsed))
+                all_packages.update(parsed)
         except GithubException:
             continue
-    logger.warning("No requirements.txt found in %s", repo.full_name)
-    return {}
+
+    if not all_packages:
+        logger.warning("No requirements file found in %s", repo.full_name)
+    return all_packages
 
 
 # ─── File Tree Traversal ──────────────────────────────────────────────────────
 
-def list_python_files(repo: Repository, ref: str = "HEAD") -> list[RepoFile]:
-    """
-    Traverse the full git tree recursively via GitHub API and return all
-    Python files (.py), skipping test directories and virtual environments.
-    """
-    SKIP_PREFIXES = ("test", "tests", "venv", ".venv", "node_modules", "docs", "migrations")
+_SKIP_DIRS = frozenset([
+    "test", "tests", "venv", ".venv", "node_modules",
+    "docs", "migrations", "fixtures", "build", "dist",
+])
 
+
+def list_python_files(repo: Repository, ref: str = "HEAD") -> list[RepoFile]:
+    """Traverse full git tree and return all Python files, skipping noise dirs."""
     try:
         tree = repo.get_git_tree(ref, recursive=True)
     except GithubException as exc:
@@ -130,12 +196,10 @@ def list_python_files(repo: Repository, ref: str = "HEAD") -> list[RepoFile]:
 
     py_files: list[RepoFile] = []
     for item in tree.tree:
-        if item.type != "blob":
+        if item.type != "blob" or not item.path.endswith(".py"):
             continue
-        if not item.path.endswith(".py"):
-            continue
-        parts = item.path.split("/")
-        if any(parts[0].lower().startswith(skip) for skip in SKIP_PREFIXES):
+        top_dir = item.path.split("/")[0].lower()
+        if any(top_dir.startswith(skip) for skip in _SKIP_DIRS):
             continue
         py_files.append(RepoFile(path=item.path, sha=item.sha, size=item.size or 0))
 
@@ -146,10 +210,6 @@ def list_python_files(repo: Repository, ref: str = "HEAD") -> list[RepoFile]:
 # ─── File Content Fetcher ─────────────────────────────────────────────────────
 
 def fetch_file_content(repo: Repository, repo_file: RepoFile) -> str:
-    """
-    Fetch the raw text content of a single file via GitHub blob API.
-    Returns empty string on failure.
-    """
     try:
         blob = repo.get_git_blob(repo_file.sha)
         if blob.encoding == "base64":
@@ -163,10 +223,6 @@ def fetch_file_content(repo: Repository, repo_file: RepoFile) -> str:
 # ─── Quick Pre-Filter ─────────────────────────────────────────────────────────
 
 def file_mentions_library(content: str, library_names: set[str]) -> bool:
-    """
-    Fast string-level pre-filter: does the file even import one of our
-    watched libraries? Avoids running the AST extractor on irrelevant files.
-    """
     content_lower = content.lower()
     return any(lib in content_lower for lib in library_names)
 
@@ -175,30 +231,29 @@ def file_mentions_library(content: str, library_names: set[str]) -> bool:
 
 def scan_repository(repo: Repository, ref: str = "HEAD") -> list[ScanResult]:
     """
-    Full scan pipeline for a single repository.
-
-    1. Load rules & active library names.
-    2. Parse requirements.txt to confirm deprecated packages are present.
-    3. List all Python files.
-    4. Fetch each file's content and pre-filter by library mention.
-    5. Return ScanResult list (content populated) for downstream AST analysis.
+    Full scan pipeline:
+    1. Load rules.
+    2. Parse all requirements files.
+    3. Filter to libraries present in this repo.
+    4. Traverse file tree.
+    5. Pre-filter files by library mention.
+    6. String-match rules against file content.
+    7. Return ScanResult list for AST analysis.
     """
     rules = load_deprecation_rules()
     library_names = get_active_library_names(rules)
 
-    # Step 1: check if any watched libraries are actually installed
     installed = fetch_requirements(repo, ref=ref)
     relevant_libs = {
         lib for lib in library_names
-        if lib.replace("-", "_") in installed or lib in installed
+        if _normalise(lib) in installed or lib in installed
     }
     if not relevant_libs:
-        logger.info("No watched libraries found in requirements.txt for %s", repo.full_name)
+        logger.info("No watched libraries in requirements for %s", repo.full_name)
         return []
 
     logger.info("Watched libraries detected: %s", relevant_libs)
 
-    # Step 2: traverse file tree
     py_files = list_python_files(repo, ref=ref)
     if not py_files:
         return []
@@ -206,40 +261,37 @@ def scan_repository(repo: Repository, ref: str = "HEAD") -> list[ScanResult]:
     results: list[ScanResult] = []
 
     for repo_file in py_files:
-        # Skip very large files (> 500 KB) to stay within free-tier limits
         if repo_file.size > 500_000:
-            logger.debug("Skipping large file: %s (%d bytes)", repo_file.path, repo_file.size)
+            logger.debug("Skipping large file %s (%d bytes)", repo_file.path, repo_file.size)
             continue
 
         content = fetch_file_content(repo, repo_file)
         if not content:
             continue
 
-        # Quick pre-filter — skip files that don't mention any watched lib
         if not file_mentions_library(content, relevant_libs):
             continue
 
-        # Collect all rules that could apply to this file
         matched_rules: list[dict] = []
         for lib in relevant_libs:
-            lib_rules = rules["libraries"].get(lib, {}).get("rules", [])
-            for rule in lib_rules:
+            lib_data = rules["libraries"].get(lib, {})
+            migration_guide = lib_data.get("migration_guide", "")
+            for rule in lib_data.get("rules", []):
                 deprecated_call = rule.get("deprecated_call", "")
                 if deprecated_call and deprecated_call in content:
-                    matched_rules.append({**rule, "_library": lib})
+                    matched_rules.append({
+                        **rule,
+                        "_library": lib,
+                        "migration_guide": migration_guide,
+                    })
 
         if matched_rules:
-            scan_result = ScanResult(
+            results.append(ScanResult(
                 repo_file=repo_file,
                 matched_rules=matched_rules,
                 raw_content=content,
-            )
-            results.append(scan_result)
-            logger.info(
-                "Flagged %s — %d rule(s) matched", repo_file.path, len(matched_rules)
-            )
+            ))
+            logger.info("Flagged %s — %d rule(s) matched", repo_file.path, len(matched_rules))
 
-    logger.info(
-        "Scan complete for %s: %d file(s) need patching", repo.full_name, len(results)
-    )
+    logger.info("Scan complete for %s: %d file(s) need patching", repo.full_name, len(results))
     return results

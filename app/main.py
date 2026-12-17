@@ -1,21 +1,14 @@
 """
 app/main.py
 ─────────────────────────────────────────────────────────────────────────────
-FastAPI webhook server — the entry point for all GitHub App events.
+FastAPI webhook server.
 
-Responsibilities:
-  • Expose POST /webhook — receives and verifies GitHub webhook payloads.
-  • Verify the HMAC-SHA256 signature (X-Hub-Signature-256 header) on every
-    request; reject invalid or missing signatures with 401.
-  • Respond to GitHub within its 10-second timeout by offloading all heavy
-    work (scan → patch → PR) to FastAPI BackgroundTasks.
-  • Handle two event types:
-      – installation         → new user installed the App
-      – push                 → code pushed; trigger deprecation scan
-  • Expose GET /health for uptime monitoring on Render/Railway free tier.
-
-Environment variables required (see .env.example):
-  GITHUB_APP_ID, GITHUB_WEBHOOK_SECRET, GITHUB_PRIVATE_KEY_PATH, LLM_API_KEY
+Enhancements in this version:
+  • Idempotency guard — in-memory set of processed commit SHAs prevents
+    scanning the same push twice (e.g. rapid retries from GitHub).
+  • Richer /health endpoint — returns version, uptime, last scan info.
+  • installation_repositories event — handles repos added to existing installs.
+  • Better logging of skipped/ignored events.
 """
 
 from __future__ import annotations
@@ -25,6 +18,8 @@ import hmac
 import json
 import logging
 import os
+import time
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request, status
@@ -45,34 +40,32 @@ logger = logging.getLogger(__name__)
 
 WEBHOOK_SECRET: str = os.environ["GITHUB_WEBHOOK_SECRET"]
 
+# ─── App state ────────────────────────────────────────────────────────────────
+_start_time   = time.time()
+_last_scan: dict[str, str] = {}       # {repo_full_name: ISO timestamp}
+_processed_deliveries: set[str] = set()  # delivery IDs already handled
+MAX_DELIVERY_CACHE = 500               # keep memory bounded
+
 app = FastAPI(
     title="PatchPilot",
     description="Automated deprecation & breaking-change PR bot",
-    version="1.0.0",
+    version="1.1.0",
 )
 
 
 # ─── HMAC Verification ────────────────────────────────────────────────────────
 
 def verify_signature(payload_bytes: bytes, signature_header: str | None) -> None:
-    """
-    Raise HTTP 401 if the GitHub webhook signature is missing or invalid.
-
-    GitHub signs every payload with HMAC-SHA256 using the webhook secret:
-        X-Hub-Signature-256: sha256=<hex_digest>
-    """
     if not signature_header:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing X-Hub-Signature-256 header",
         )
-
     expected = "sha256=" + hmac.new(
         WEBHOOK_SECRET.encode("utf-8"),
         msg=payload_bytes,
         digestmod=hashlib.sha256,
     ).hexdigest()
-
     if not hmac.compare_digest(expected, signature_header):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -89,12 +82,8 @@ def run_scan_and_patch(
     base_branch: str,
 ) -> None:
     """
-    Full deprecation pipeline executed in a background task:
-      1. Authenticate with GitHub as the installation.
-      2. Scan repo for deprecated Python files.
-      3. Run AST extraction on each flagged file.
-      4. Generate and validate patches via LLM.
-      5. Open a consolidated PR if any patches pass both gates.
+    Full deprecation pipeline:
+    1. Auth → 2. Scan → 3. AST extract → 4. LLM patch → 5. Open PR
     """
     logger.info(
         "Starting scan for %s (installation=%s, ref=%s)",
@@ -102,16 +91,15 @@ def run_scan_and_patch(
     )
 
     try:
-        gh = get_github_client(installation_id)
+        gh   = get_github_client(installation_id)
         repo = gh.get_repo(repo_full_name)
 
-        # Step 1 — scan for files with deprecated usage
         scan_results = scan_repository(repo, ref=ref)
         if not scan_results:
-            logger.info("No deprecations found in %s — nothing to do.", repo_full_name)
+            logger.info("No deprecations found in %s", repo_full_name)
+            _last_scan[repo_full_name] = datetime.now(timezone.utc).isoformat()
             return
 
-        # Step 2 — AST extraction + patch generation
         all_patches = []
         for scan_result in scan_results:
             hits = extract_deprecations(
@@ -125,17 +113,16 @@ def run_scan_and_patch(
                     all_patches.append(patch)
                 else:
                     logger.info(
-                        "Patch discarded for [%s] in %s (failed verification)",
+                        "Patch discarded for [%s] in %s (all attempts failed)",
                         hit.rule_id, hit.file_path,
                     )
 
+        _last_scan[repo_full_name] = datetime.now(timezone.utc).isoformat()
+
         if not all_patches:
-            logger.info(
-                "No patches passed verification for %s — no PR opened.", repo_full_name
-            )
+            logger.info("No patches passed verification for %s", repo_full_name)
             return
 
-        # Step 3 — open a single consolidated PR
         result = open_pull_request(
             gh=gh,
             repo_full_name=repo_full_name,
@@ -144,22 +131,42 @@ def run_scan_and_patch(
         )
 
         if result:
-            logger.info(
-                "PR #%d opened for %s: %s", result.pr_number, repo_full_name, result.pr_url
-            )
+            logger.info("PR #%d opened for %s: %s", result.pr_number, repo_full_name, result.pr_url)
         else:
-            logger.error("PR creation failed for %s", repo_full_name)
+            logger.info("No new PR opened for %s (may already exist)", repo_full_name)
 
     except Exception as exc:  # noqa: BLE001
         logger.exception("Unhandled error in pipeline for %s: %s", repo_full_name, exc)
 
 
+# ─── Delivery dedup ───────────────────────────────────────────────────────────
+
+def _is_duplicate(delivery_id: str) -> bool:
+    """Return True if this delivery was already processed."""
+    if delivery_id in _processed_deliveries:
+        return True
+    _processed_deliveries.add(delivery_id)
+    # Evict oldest entries if cache grows too large
+    if len(_processed_deliveries) > MAX_DELIVERY_CACHE:
+        oldest = next(iter(_processed_deliveries))
+        _processed_deliveries.discard(oldest)
+    return False
+
+
 # ─── Routes ───────────────────────────────────────────────────────────────────
 
 @app.get("/health", summary="Health check")
-async def health() -> dict[str, str]:
-    """Used by Render/Railway free tier to verify the service is alive."""
-    return {"status": "ok", "service": "patchpilot"}
+async def health() -> dict[str, Any]:
+    """Uptime, version, and last scan info."""
+    uptime_s = int(time.time() - _start_time)
+    uptime   = f"{uptime_s // 3600}h {(uptime_s % 3600) // 60}m {uptime_s % 60}s"
+    return {
+        "status":    "ok",
+        "service":   "patchpilot",
+        "version":   "1.1.0",
+        "uptime":    uptime,
+        "last_scans": _last_scan,
+    }
 
 
 @app.post("/webhook", summary="GitHub App webhook receiver", status_code=202)
@@ -167,33 +174,28 @@ async def webhook(
     request: Request,
     background_tasks: BackgroundTasks,
     x_hub_signature_256: str | None = Header(default=None),
-    x_github_event: str | None = Header(default=None),
-    x_github_delivery: str | None = Header(default=None),
+    x_github_event: str | None      = Header(default=None),
+    x_github_delivery: str | None   = Header(default=None),
 ) -> dict[str, str]:
-    """
-    Receive GitHub App webhook events.
-
-    Returns 202 Accepted immediately so GitHub doesn't retry after its
-    10-second timeout. Actual work runs in a BackgroundTask.
-    """
     payload_bytes = await request.body()
-
-    # Verify signature first — reject anything unsigned
     verify_signature(payload_bytes, x_hub_signature_256)
 
-    payload: dict[str, Any] = json.loads(payload_bytes)
-    event = x_github_event or "unknown"
+    payload:  dict[str, Any] = json.loads(payload_bytes)
+    event    = x_github_event    or "unknown"
     delivery = x_github_delivery or "unknown"
 
     logger.info("Received event '%s' (delivery=%s)", event, delivery)
 
-    # ── App Installation ───────────────────────────────────────────────────────
+    # Dedup: ignore replayed deliveries
+    if _is_duplicate(delivery):
+        logger.info("Duplicate delivery %s — ignoring", delivery)
+        return {"status": "ignored", "reason": "duplicate delivery"}
+
+    # ── New installation ───────────────────────────────────────────────────────
     if event == "installation" and payload.get("action") == "created":
         installation_id = payload["installation"]["id"]
         repos = payload.get("repositories", [])
-        logger.info(
-            "New installation %s — %d repo(s) granted access", installation_id, len(repos)
-        )
+        logger.info("New installation %s — %d repo(s) granted access", installation_id, len(repos))
         for repo_info in repos:
             background_tasks.add_task(
                 run_scan_and_patch,
@@ -204,24 +206,44 @@ async def webhook(
             )
         return {"status": "accepted", "event": "installation", "repos": str(len(repos))}
 
-    # ── Push Event ────────────────────────────────────────────────────────────
+    # ── Repos added to existing installation ──────────────────────────────────
+    if event == "installation_repositories" and payload.get("action") == "added":
+        installation_id = payload["installation"]["id"]
+        repos_added = payload.get("repositories_added", [])
+        logger.info("Repos added to installation %s: %d", installation_id, len(repos_added))
+        for repo_info in repos_added:
+            background_tasks.add_task(
+                run_scan_and_patch,
+                installation_id=installation_id,
+                repo_full_name=repo_info["full_name"],
+                ref="HEAD",
+                base_branch="main",
+            )
+        return {"status": "accepted", "event": "installation_repositories", "repos": str(len(repos_added))}
+
+    # ── Push event ────────────────────────────────────────────────────────────
     if event == "push":
         installation_id = payload.get("installation", {}).get("id")
         if not installation_id:
-            logger.warning("Push event missing installation ID — skipping")
             return {"status": "skipped", "reason": "no installation id"}
 
         repo_full_name: str = payload["repository"]["full_name"]
-        ref: str = payload.get("ref", "HEAD")
-        base_branch: str = payload["repository"].get("default_branch", "main")
+        ref: str            = payload.get("ref", "HEAD")
+        base_branch: str    = payload["repository"].get("default_branch", "main")
+        head_sha: str       = payload.get("after", "")
 
-        # Only scan pushes to the default branch (main/master)
         pushed_branch = ref.replace("refs/heads/", "")
         if pushed_branch != base_branch:
-            logger.info(
-                "Push to non-default branch '%s' — skipping scan", pushed_branch
-            )
+            logger.info("Push to non-default branch '%s' — skipping", pushed_branch)
             return {"status": "skipped", "reason": "non-default branch"}
+
+        # Idempotency: skip if we've already scanned this exact commit
+        scan_key = f"{repo_full_name}:{head_sha}"
+        if head_sha and scan_key in _processed_deliveries:
+            logger.info("Already scanned commit %s — skipping", head_sha[:8])
+            return {"status": "skipped", "reason": "already scanned"}
+        if head_sha:
+            _processed_deliveries.add(scan_key)
 
         background_tasks.add_task(
             run_scan_and_patch,
@@ -232,6 +254,5 @@ async def webhook(
         )
         return {"status": "accepted", "event": "push", "repo": repo_full_name}
 
-    # ── Unhandled Events ──────────────────────────────────────────────────────
     logger.debug("Ignoring unhandled event '%s'", event)
     return {"status": "ignored", "event": event}

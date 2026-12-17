@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "last_updated": "2026-12-17",
   "libraries": {
     "openai": {
@@ -8,20 +8,20 @@
         {
           "id": "openai-001",
           "deprecated_since": "1.0.0",
-          "description": "openai.ChatCompletion.create() is removed in v1.x — use client.chat.completions.create()",
+          "description": "openai.ChatCompletion.create() removed in v1.x — use client.chat.completions.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.ChatCompletion.create",
           "replacement": "client.chat.completions.create",
           "requires_client_init": true,
           "client_init_snippet": "client = openai.OpenAI()",
-          "example_before": "response = openai.ChatCompletion.create(model=\"gpt-4\", messages=[...])",
-          "example_after": "client = openai.OpenAI()\nresponse = client.chat.completions.create(model=\"gpt-4\", messages=[...])"
+          "example_before": "response = openai.ChatCompletion.create(model=\"gpt-4\", messages=[{\"role\": \"user\", \"content\": \"Hello\"}])",
+          "example_after": "client = openai.OpenAI()\nresponse = client.chat.completions.create(model=\"gpt-4\", messages=[{\"role\": \"user\", \"content\": \"Hello\"}])"
         },
         {
           "id": "openai-002",
           "deprecated_since": "1.0.0",
-          "description": "openai.Completion.create() is removed in v1.x — use client.completions.create()",
+          "description": "openai.Completion.create() removed in v1.x — use client.completions.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.Completion.create",
@@ -34,7 +34,7 @@
         {
           "id": "openai-003",
           "deprecated_since": "1.0.0",
-          "description": "openai.Embedding.create() is removed in v1.x — use client.embeddings.create()",
+          "description": "openai.Embedding.create() removed in v1.x — use client.embeddings.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.Embedding.create",
@@ -47,13 +47,53 @@
         {
           "id": "openai-004",
           "deprecated_since": "1.0.0",
-          "description": "openai.api_key = ... global assignment is deprecated — pass api_key to OpenAI() constructor",
+          "description": "openai.api_key global assignment deprecated — pass api_key to OpenAI() constructor",
           "pattern_type": "global_assignment",
           "module": "openai",
           "deprecated_call": "openai.api_key",
           "replacement": "openai.OpenAI(api_key=...)",
+          "requires_client_init": false,
           "example_before": "openai.api_key = os.getenv(\"OPENAI_API_KEY\")",
           "example_after": "client = openai.OpenAI(api_key=os.getenv(\"OPENAI_API_KEY\"))"
+        },
+        {
+          "id": "openai-005",
+          "deprecated_since": "1.0.0",
+          "description": "openai.Image.create() removed in v1.x — use client.images.generate()",
+          "pattern_type": "attribute_call",
+          "module": "openai",
+          "deprecated_call": "openai.Image.create",
+          "replacement": "client.images.generate",
+          "requires_client_init": true,
+          "client_init_snippet": "client = openai.OpenAI()",
+          "example_before": "response = openai.Image.create(prompt=\"A cat\", n=1, size=\"512x512\")",
+          "example_after": "client = openai.OpenAI()\nresponse = client.images.generate(prompt=\"A cat\", n=1, size=\"512x512\")"
+        },
+        {
+          "id": "openai-006",
+          "deprecated_since": "1.0.0",
+          "description": "openai.Audio.transcribe() removed in v1.x — use client.audio.transcriptions.create()",
+          "pattern_type": "attribute_call",
+          "module": "openai",
+          "deprecated_call": "openai.Audio.transcribe",
+          "replacement": "client.audio.transcriptions.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = openai.OpenAI()",
+          "example_before": "result = openai.Audio.transcribe(\"whisper-1\", audio_file)",
+          "example_after": "client = openai.OpenAI()\nresult = client.audio.transcriptions.create(model=\"whisper-1\", file=audio_file)"
+        },
+        {
+          "id": "openai-007",
+          "deprecated_since": "1.0.0",
+          "description": "openai.Moderation.create() removed in v1.x — use client.moderations.create()",
+          "pattern_type": "attribute_call",
+          "module": "openai",
+          "deprecated_call": "openai.Moderation.create",
+          "replacement": "client.moderations.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = openai.OpenAI()",
+          "example_before": "result = openai.Moderation.create(input=\"test text\")",
+          "example_after": "client = openai.OpenAI()\nresult = client.moderations.create(input=\"test text\")"
         }
       ]
     },
@@ -63,33 +103,36 @@
         {
           "id": "langchain-001",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.chat_models import ChatOpenAI is deprecated — use from langchain_openai import ChatOpenAI",
+          "description": "from langchain.chat_models import ChatOpenAI deprecated — use from langchain_openai import ChatOpenAI",
           "pattern_type": "import",
           "module": "langchain.chat_models",
           "deprecated_call": "from langchain.chat_models import ChatOpenAI",
           "replacement": "from langchain_openai import ChatOpenAI",
+          "requires_client_init": false,
           "example_before": "from langchain.chat_models import ChatOpenAI",
           "example_after": "from langchain_openai import ChatOpenAI"
         },
         {
           "id": "langchain-002",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.llms import OpenAI is deprecated — use from langchain_openai import OpenAI",
+          "description": "from langchain.llms import OpenAI deprecated — use from langchain_openai import OpenAI",
           "pattern_type": "import",
           "module": "langchain.llms",
           "deprecated_call": "from langchain.llms import OpenAI",
           "replacement": "from langchain_openai import OpenAI",
+          "requires_client_init": false,
           "example_before": "from langchain.llms import OpenAI",
           "example_after": "from langchain_openai import OpenAI"
         },
         {
           "id": "langchain-003",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.embeddings import OpenAIEmbeddings is deprecated — use from langchain_openai import OpenAIEmbeddings",
+          "description": "from langchain.embeddings import OpenAIEmbeddings deprecated — use from langchain_openai import OpenAIEmbeddings",
           "pattern_type": "import",
           "module": "langchain.embeddings",
           "deprecated_call": "from langchain.embeddings import OpenAIEmbeddings",
           "replacement": "from langchain_openai import OpenAIEmbeddings",
+          "requires_client_init": false,
           "example_before": "from langchain.embeddings import OpenAIEmbeddings",
           "example_after": "from langchain_openai import OpenAIEmbeddings"
         },
@@ -100,20 +143,58 @@
           "pattern_type": "import",
           "module": "langchain.chains",
           "deprecated_call": "from langchain.chains import LLMChain",
-          "replacement": "# Use LCEL: chain = prompt | llm | StrOutputParser()",
+          "replacement": "chain = prompt | llm | StrOutputParser()",
+          "requires_client_init": false,
           "example_before": "from langchain.chains import LLMChain\nchain = LLMChain(llm=llm, prompt=prompt)",
           "example_after": "from langchain_core.output_parsers import StrOutputParser\nchain = prompt | llm | StrOutputParser()"
         },
         {
           "id": "langchain-005",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.vectorstores import FAISS is deprecated — use from langchain_community.vectorstores import FAISS",
+          "description": "from langchain.vectorstores import FAISS deprecated — use from langchain_community.vectorstores import FAISS",
           "pattern_type": "import",
           "module": "langchain.vectorstores",
           "deprecated_call": "from langchain.vectorstores import FAISS",
           "replacement": "from langchain_community.vectorstores import FAISS",
+          "requires_client_init": false,
           "example_before": "from langchain.vectorstores import FAISS",
           "example_after": "from langchain_community.vectorstores import FAISS"
+        },
+        {
+          "id": "langchain-006",
+          "deprecated_since": "0.2.0",
+          "description": "from langchain.document_loaders import PyPDFLoader deprecated — use from langchain_community.document_loaders import PyPDFLoader",
+          "pattern_type": "import",
+          "module": "langchain.document_loaders",
+          "deprecated_call": "from langchain.document_loaders import PyPDFLoader",
+          "replacement": "from langchain_community.document_loaders import PyPDFLoader",
+          "requires_client_init": false,
+          "example_before": "from langchain.document_loaders import PyPDFLoader",
+          "example_after": "from langchain_community.document_loaders import PyPDFLoader"
+        },
+        {
+          "id": "langchain-007",
+          "deprecated_since": "0.2.0",
+          "description": "from langchain.text_splitter import RecursiveCharacterTextSplitter deprecated — use from langchain_text_splitters import RecursiveCharacterTextSplitter",
+          "pattern_type": "import",
+          "module": "langchain.text_splitter",
+          "deprecated_call": "from langchain.text_splitter import RecursiveCharacterTextSplitter",
+          "replacement": "from langchain_text_splitters import RecursiveCharacterTextSplitter",
+          "requires_client_init": false,
+          "example_before": "from langchain.text_splitter import RecursiveCharacterTextSplitter",
+          "example_after": "from langchain_text_splitters import RecursiveCharacterTextSplitter"
+        },
+        {
+          "id": "langchain-008",
+          "deprecated_since": "0.2.0",
+          "description": "from langchain.memory import ConversationBufferMemory deprecated — use from langchain_community.memory import ConversationBufferMemory",
+          "pattern_type": "import",
+          "module": "langchain.memory",
+          "deprecated_call": "from langchain.memory import ConversationBufferMemory",
+          "replacement": "from langchain_community.chat_message_histories import ChatMessageHistory",
+          "requires_client_init": false,
+          "example_before": "from langchain.memory import ConversationBufferMemory\nmemory = ConversationBufferMemory()",
+          "example_after": "from langchain_community.chat_message_histories import ChatMessageHistory\nfrom langchain_core.runnables.history import RunnableWithMessageHistory"
         }
       ]
     },
@@ -123,57 +204,98 @@
         {
           "id": "pydantic-001",
           "deprecated_since": "2.0.0",
-          "description": "validator decorator is removed in v2 — use field_validator",
+          "description": "validator decorator removed in v2 — use field_validator with @classmethod",
           "pattern_type": "decorator_import",
           "module": "pydantic",
           "deprecated_call": "from pydantic import validator",
           "replacement": "from pydantic import field_validator",
-          "example_before": "from pydantic import validator\n\nclass MyModel(BaseModel):\n    @validator('field')\n    def check_field(cls, v): ...",
-          "example_after": "from pydantic import field_validator\n\nclass MyModel(BaseModel):\n    @field_validator('field')\n    @classmethod\n    def check_field(cls, v): ..."
+          "requires_client_init": false,
+          "example_before": "from pydantic import validator\n\nclass MyModel(BaseModel):\n    @validator('name')\n    def check_name(cls, v):\n        return v",
+          "example_after": "from pydantic import field_validator\n\nclass MyModel(BaseModel):\n    @field_validator('name')\n    @classmethod\n    def check_name(cls, v):\n        return v"
         },
         {
           "id": "pydantic-002",
           "deprecated_since": "2.0.0",
-          "description": ".dict() method is removed in v2 — use .model_dump()",
+          "description": ".dict() method removed in v2 — use .model_dump()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".dict()",
           "replacement": ".model_dump()",
+          "requires_client_init": false,
           "example_before": "data = my_model.dict()",
           "example_after": "data = my_model.model_dump()"
         },
         {
           "id": "pydantic-003",
           "deprecated_since": "2.0.0",
-          "description": ".json() method is removed in v2 — use .model_dump_json()",
+          "description": ".json() method removed in v2 — use .model_dump_json()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".json()",
           "replacement": ".model_dump_json()",
+          "requires_client_init": false,
           "example_before": "data = my_model.json()",
           "example_after": "data = my_model.model_dump_json()"
         },
         {
           "id": "pydantic-004",
           "deprecated_since": "2.0.0",
-          "description": ".parse_obj() classmethod is removed in v2 — use .model_validate()",
+          "description": ".parse_obj() classmethod removed in v2 — use .model_validate()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".parse_obj(",
           "replacement": ".model_validate(",
+          "requires_client_init": false,
           "example_before": "obj = MyModel.parse_obj(data)",
           "example_after": "obj = MyModel.model_validate(data)"
         },
         {
           "id": "pydantic-005",
           "deprecated_since": "2.0.0",
-          "description": "class Config inside BaseModel is removed in v2 — use model_config = ConfigDict(...)",
+          "description": "class Config inside BaseModel removed in v2 — use model_config = ConfigDict(...)",
           "pattern_type": "nested_class",
           "module": "pydantic",
           "deprecated_call": "class Config:",
           "replacement": "model_config = ConfigDict(...)",
+          "requires_client_init": false,
           "example_before": "class MyModel(BaseModel):\n    class Config:\n        orm_mode = True",
           "example_after": "from pydantic import ConfigDict\n\nclass MyModel(BaseModel):\n    model_config = ConfigDict(from_attributes=True)"
+        },
+        {
+          "id": "pydantic-006",
+          "deprecated_since": "2.0.0",
+          "description": ".parse_raw() classmethod removed in v2 — use .model_validate_json()",
+          "pattern_type": "method_call",
+          "module": "pydantic",
+          "deprecated_call": ".parse_raw(",
+          "replacement": ".model_validate_json(",
+          "requires_client_init": false,
+          "example_before": "obj = MyModel.parse_raw(json_str)",
+          "example_after": "obj = MyModel.model_validate_json(json_str)"
+        },
+        {
+          "id": "pydantic-007",
+          "deprecated_since": "2.0.0",
+          "description": ".schema() classmethod removed in v2 — use .model_json_schema()",
+          "pattern_type": "method_call",
+          "module": "pydantic",
+          "deprecated_call": ".schema()",
+          "replacement": ".model_json_schema()",
+          "requires_client_init": false,
+          "example_before": "schema = MyModel.schema()",
+          "example_after": "schema = MyModel.model_json_schema()"
+        },
+        {
+          "id": "pydantic-008",
+          "deprecated_since": "2.0.0",
+          "description": "root_validator removed in v2 — use model_validator",
+          "pattern_type": "decorator_import",
+          "module": "pydantic",
+          "deprecated_call": "from pydantic import root_validator",
+          "replacement": "from pydantic import model_validator",
+          "requires_client_init": false,
+          "example_before": "from pydantic import root_validator\n\nclass MyModel(BaseModel):\n    @root_validator\n    def check_all(cls, values):\n        return values",
+          "example_after": "from pydantic import model_validator\n\nclass MyModel(BaseModel):\n    @model_validator(mode='before')\n    @classmethod\n    def check_all(cls, values):\n        return values"
         }
       ]
     },
@@ -183,13 +305,38 @@
         {
           "id": "boto3-001",
           "deprecated_since": "1.26.0",
-          "description": "s3.upload_file region_name kwarg removed — configure region in session",
+          "description": "Passing region_name directly to boto3.client() is discouraged — use a Session",
           "pattern_type": "kwarg",
           "module": "boto3",
-          "deprecated_call": "region_name=",
-          "replacement": "boto3.session.Session(region_name=...)",
+          "deprecated_call": "boto3.client(",
+          "replacement": "boto3.session.Session().client(",
+          "requires_client_init": false,
           "example_before": "s3 = boto3.client('s3', region_name='us-east-1')",
           "example_after": "session = boto3.session.Session(region_name='us-east-1')\ns3 = session.client('s3')"
+        },
+        {
+          "id": "boto3-002",
+          "deprecated_since": "1.26.0",
+          "description": "Passing region_name directly to boto3.resource() is discouraged — use a Session",
+          "pattern_type": "kwarg",
+          "module": "boto3",
+          "deprecated_call": "boto3.resource(",
+          "replacement": "boto3.session.Session().resource(",
+          "requires_client_init": false,
+          "example_before": "s3 = boto3.resource('s3', region_name='us-east-1')",
+          "example_after": "session = boto3.session.Session(region_name='us-east-1')\ns3 = session.resource('s3')"
+        },
+        {
+          "id": "boto3-003",
+          "deprecated_since": "1.35.0",
+          "description": "S3 upload_file with ExtraArgs is deprecated — use transfer_config",
+          "pattern_type": "method_call",
+          "module": "boto3",
+          "deprecated_call": "upload_file(",
+          "replacement": "upload_file( with TransferConfig",
+          "requires_client_init": false,
+          "example_before": "s3.upload_file('file.txt', 'bucket', 'key', ExtraArgs={'ACL': 'public-read'})",
+          "example_after": "s3.upload_file('file.txt', 'bucket', 'key', ExtraArgs={'ACL': 'public-read'})"
         }
       ]
     },
@@ -199,13 +346,87 @@
         {
           "id": "stripe-001",
           "deprecated_since": "5.0.0",
-          "description": "stripe.api_key global assignment is deprecated — use StripeClient",
+          "description": "stripe.api_key global assignment deprecated — use StripeClient",
           "pattern_type": "global_assignment",
           "module": "stripe",
           "deprecated_call": "stripe.api_key",
           "replacement": "stripe.StripeClient(api_key=...)",
+          "requires_client_init": false,
           "example_before": "import stripe\nstripe.api_key = 'sk_test_...'",
           "example_after": "import stripe\nclient = stripe.StripeClient('sk_test_...')"
+        },
+        {
+          "id": "stripe-002",
+          "deprecated_since": "5.0.0",
+          "description": "stripe.Customer.create() class method deprecated — use StripeClient instance",
+          "pattern_type": "attribute_call",
+          "module": "stripe",
+          "deprecated_call": "stripe.Customer.create",
+          "replacement": "client.customers.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = stripe.StripeClient(api_key)",
+          "example_before": "customer = stripe.Customer.create(email='user@example.com')",
+          "example_after": "client = stripe.StripeClient(api_key)\ncustomer = client.customers.create(params={'email': 'user@example.com'})"
+        },
+        {
+          "id": "stripe-003",
+          "deprecated_since": "5.0.0",
+          "description": "stripe.PaymentIntent.create() deprecated — use client.payment_intents.create()",
+          "pattern_type": "attribute_call",
+          "module": "stripe",
+          "deprecated_call": "stripe.PaymentIntent.create",
+          "replacement": "client.payment_intents.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = stripe.StripeClient(api_key)",
+          "example_before": "intent = stripe.PaymentIntent.create(amount=2000, currency='usd')",
+          "example_after": "client = stripe.StripeClient(api_key)\nintent = client.payment_intents.create(params={'amount': 2000, 'currency': 'usd'})"
+        },
+        {
+          "id": "stripe-004",
+          "deprecated_since": "5.0.0",
+          "description": "stripe.Charge.create() deprecated — use client.charges.create()",
+          "pattern_type": "attribute_call",
+          "module": "stripe",
+          "deprecated_call": "stripe.Charge.create",
+          "replacement": "client.charges.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = stripe.StripeClient(api_key)",
+          "example_before": "charge = stripe.Charge.create(amount=2000, currency='usd', source='tok_visa')",
+          "example_after": "client = stripe.StripeClient(api_key)\ncharge = client.charges.create(params={'amount': 2000, 'currency': 'usd', 'source': 'tok_visa'})"
+        }
+      ]
+    },
+    "anthropic": {
+      "migration_guide": "https://docs.anthropic.com/en/api/migration",
+      "rules": [
+        {
+          "id": "anthropic-001",
+          "deprecated_since": "0.18.0",
+          "description": "anthropic.Anthropic().completion() removed — use client.messages.create()",
+          "pattern_type": "method_call",
+          "module": "anthropic",
+          "deprecated_call": ".completion(",
+          "replacement": ".messages.create(",
+          "requires_client_init": false,
+          "example_before": "client = anthropic.Anthropic()\nresponse = client.completion(prompt=prompt, model='claude-2', max_tokens_to_sample=100)",
+          "example_after": "client = anthropic.Anthropic()\nresponse = client.messages.create(model='claude-3-opus-20240229', max_tokens=100, messages=[{'role': 'user', 'content': prompt}])"
+        }
+      ]
+    },
+    "requests": {
+      "migration_guide": "https://requests.readthedocs.io/en/latest/api/",
+      "rules": [
+        {
+          "id": "requests-001",
+          "deprecated_since": "2.25.0",
+          "description": "Passing verify=False silences SSL warnings but is a security risk — use certifi bundle",
+          "pattern_type": "kwarg",
+          "module": "requests",
+          "deprecated_call": "verify=False",
+          "replacement": "verify=certifi.where()",
+          "requires_client_init": false,
+          "example_before": "response = requests.get(url, verify=False)",
+          "example_after": "import certifi\nresponse = requests.get(url, verify=certifi.where())"
         }
       ]
     }
