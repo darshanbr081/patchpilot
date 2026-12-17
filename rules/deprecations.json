@@ -1,0 +1,213 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2026-12-17",
+  "libraries": {
+    "openai": {
+      "migration_guide": "https://github.com/openai/openai-python/discussions/742",
+      "rules": [
+        {
+          "id": "openai-001",
+          "deprecated_since": "1.0.0",
+          "description": "openai.ChatCompletion.create() is removed in v1.x — use client.chat.completions.create()",
+          "pattern_type": "attribute_call",
+          "module": "openai",
+          "deprecated_call": "openai.ChatCompletion.create",
+          "replacement": "client.chat.completions.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = openai.OpenAI()",
+          "example_before": "response = openai.ChatCompletion.create(model=\"gpt-4\", messages=[...])",
+          "example_after": "client = openai.OpenAI()\nresponse = client.chat.completions.create(model=\"gpt-4\", messages=[...])"
+        },
+        {
+          "id": "openai-002",
+          "deprecated_since": "1.0.0",
+          "description": "openai.Completion.create() is removed in v1.x — use client.completions.create()",
+          "pattern_type": "attribute_call",
+          "module": "openai",
+          "deprecated_call": "openai.Completion.create",
+          "replacement": "client.completions.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = openai.OpenAI()",
+          "example_before": "response = openai.Completion.create(model=\"text-davinci-003\", prompt=\"Hello\")",
+          "example_after": "client = openai.OpenAI()\nresponse = client.completions.create(model=\"text-davinci-003\", prompt=\"Hello\")"
+        },
+        {
+          "id": "openai-003",
+          "deprecated_since": "1.0.0",
+          "description": "openai.Embedding.create() is removed in v1.x — use client.embeddings.create()",
+          "pattern_type": "attribute_call",
+          "module": "openai",
+          "deprecated_call": "openai.Embedding.create",
+          "replacement": "client.embeddings.create",
+          "requires_client_init": true,
+          "client_init_snippet": "client = openai.OpenAI()",
+          "example_before": "response = openai.Embedding.create(model=\"text-embedding-ada-002\", input=\"Hello\")",
+          "example_after": "client = openai.OpenAI()\nresponse = client.embeddings.create(model=\"text-embedding-ada-002\", input=\"Hello\")"
+        },
+        {
+          "id": "openai-004",
+          "deprecated_since": "1.0.0",
+          "description": "openai.api_key = ... global assignment is deprecated — pass api_key to OpenAI() constructor",
+          "pattern_type": "global_assignment",
+          "module": "openai",
+          "deprecated_call": "openai.api_key",
+          "replacement": "openai.OpenAI(api_key=...)",
+          "example_before": "openai.api_key = os.getenv(\"OPENAI_API_KEY\")",
+          "example_after": "client = openai.OpenAI(api_key=os.getenv(\"OPENAI_API_KEY\"))"
+        }
+      ]
+    },
+    "langchain": {
+      "migration_guide": "https://python.langchain.com/docs/versions/migrating_chains/",
+      "rules": [
+        {
+          "id": "langchain-001",
+          "deprecated_since": "0.2.0",
+          "description": "from langchain.chat_models import ChatOpenAI is deprecated — use from langchain_openai import ChatOpenAI",
+          "pattern_type": "import",
+          "module": "langchain.chat_models",
+          "deprecated_call": "from langchain.chat_models import ChatOpenAI",
+          "replacement": "from langchain_openai import ChatOpenAI",
+          "example_before": "from langchain.chat_models import ChatOpenAI",
+          "example_after": "from langchain_openai import ChatOpenAI"
+        },
+        {
+          "id": "langchain-002",
+          "deprecated_since": "0.2.0",
+          "description": "from langchain.llms import OpenAI is deprecated — use from langchain_openai import OpenAI",
+          "pattern_type": "import",
+          "module": "langchain.llms",
+          "deprecated_call": "from langchain.llms import OpenAI",
+          "replacement": "from langchain_openai import OpenAI",
+          "example_before": "from langchain.llms import OpenAI",
+          "example_after": "from langchain_openai import OpenAI"
+        },
+        {
+          "id": "langchain-003",
+          "deprecated_since": "0.2.0",
+          "description": "from langchain.embeddings import OpenAIEmbeddings is deprecated — use from langchain_openai import OpenAIEmbeddings",
+          "pattern_type": "import",
+          "module": "langchain.embeddings",
+          "deprecated_call": "from langchain.embeddings import OpenAIEmbeddings",
+          "replacement": "from langchain_openai import OpenAIEmbeddings",
+          "example_before": "from langchain.embeddings import OpenAIEmbeddings",
+          "example_after": "from langchain_openai import OpenAIEmbeddings"
+        },
+        {
+          "id": "langchain-004",
+          "deprecated_since": "0.3.0",
+          "description": "LLMChain is deprecated — use LCEL (prompt | llm | parser) instead",
+          "pattern_type": "import",
+          "module": "langchain.chains",
+          "deprecated_call": "from langchain.chains import LLMChain",
+          "replacement": "# Use LCEL: chain = prompt | llm | StrOutputParser()",
+          "example_before": "from langchain.chains import LLMChain\nchain = LLMChain(llm=llm, prompt=prompt)",
+          "example_after": "from langchain_core.output_parsers import StrOutputParser\nchain = prompt | llm | StrOutputParser()"
+        },
+        {
+          "id": "langchain-005",
+          "deprecated_since": "0.2.0",
+          "description": "from langchain.vectorstores import FAISS is deprecated — use from langchain_community.vectorstores import FAISS",
+          "pattern_type": "import",
+          "module": "langchain.vectorstores",
+          "deprecated_call": "from langchain.vectorstores import FAISS",
+          "replacement": "from langchain_community.vectorstores import FAISS",
+          "example_before": "from langchain.vectorstores import FAISS",
+          "example_after": "from langchain_community.vectorstores import FAISS"
+        }
+      ]
+    },
+    "pydantic": {
+      "migration_guide": "https://docs.pydantic.dev/latest/migration/",
+      "rules": [
+        {
+          "id": "pydantic-001",
+          "deprecated_since": "2.0.0",
+          "description": "validator decorator is removed in v2 — use field_validator",
+          "pattern_type": "decorator_import",
+          "module": "pydantic",
+          "deprecated_call": "from pydantic import validator",
+          "replacement": "from pydantic import field_validator",
+          "example_before": "from pydantic import validator\n\nclass MyModel(BaseModel):\n    @validator('field')\n    def check_field(cls, v): ...",
+          "example_after": "from pydantic import field_validator\n\nclass MyModel(BaseModel):\n    @field_validator('field')\n    @classmethod\n    def check_field(cls, v): ..."
+        },
+        {
+          "id": "pydantic-002",
+          "deprecated_since": "2.0.0",
+          "description": ".dict() method is removed in v2 — use .model_dump()",
+          "pattern_type": "method_call",
+          "module": "pydantic",
+          "deprecated_call": ".dict()",
+          "replacement": ".model_dump()",
+          "example_before": "data = my_model.dict()",
+          "example_after": "data = my_model.model_dump()"
+        },
+        {
+          "id": "pydantic-003",
+          "deprecated_since": "2.0.0",
+          "description": ".json() method is removed in v2 — use .model_dump_json()",
+          "pattern_type": "method_call",
+          "module": "pydantic",
+          "deprecated_call": ".json()",
+          "replacement": ".model_dump_json()",
+          "example_before": "data = my_model.json()",
+          "example_after": "data = my_model.model_dump_json()"
+        },
+        {
+          "id": "pydantic-004",
+          "deprecated_since": "2.0.0",
+          "description": ".parse_obj() classmethod is removed in v2 — use .model_validate()",
+          "pattern_type": "method_call",
+          "module": "pydantic",
+          "deprecated_call": ".parse_obj(",
+          "replacement": ".model_validate(",
+          "example_before": "obj = MyModel.parse_obj(data)",
+          "example_after": "obj = MyModel.model_validate(data)"
+        },
+        {
+          "id": "pydantic-005",
+          "deprecated_since": "2.0.0",
+          "description": "class Config inside BaseModel is removed in v2 — use model_config = ConfigDict(...)",
+          "pattern_type": "nested_class",
+          "module": "pydantic",
+          "deprecated_call": "class Config:",
+          "replacement": "model_config = ConfigDict(...)",
+          "example_before": "class MyModel(BaseModel):\n    class Config:\n        orm_mode = True",
+          "example_after": "from pydantic import ConfigDict\n\nclass MyModel(BaseModel):\n    model_config = ConfigDict(from_attributes=True)"
+        }
+      ]
+    },
+    "boto3": {
+      "migration_guide": "https://boto3.amazonaws.com/v1/documentation/api/latest/index.html",
+      "rules": [
+        {
+          "id": "boto3-001",
+          "deprecated_since": "1.26.0",
+          "description": "s3.upload_file region_name kwarg removed — configure region in session",
+          "pattern_type": "kwarg",
+          "module": "boto3",
+          "deprecated_call": "region_name=",
+          "replacement": "boto3.session.Session(region_name=...)",
+          "example_before": "s3 = boto3.client('s3', region_name='us-east-1')",
+          "example_after": "session = boto3.session.Session(region_name='us-east-1')\ns3 = session.client('s3')"
+        }
+      ]
+    },
+    "stripe": {
+      "migration_guide": "https://stripe.com/docs/upgrades",
+      "rules": [
+        {
+          "id": "stripe-001",
+          "deprecated_since": "5.0.0",
+          "description": "stripe.api_key global assignment is deprecated — use StripeClient",
+          "pattern_type": "global_assignment",
+          "module": "stripe",
+          "deprecated_call": "stripe.api_key",
+          "replacement": "stripe.StripeClient(api_key=...)",
+          "example_before": "import stripe\nstripe.api_key = 'sk_test_...'",
+          "example_after": "import stripe\nclient = stripe.StripeClient('sk_test_...')"
+        }
+      ]
+    }
+  }
+}

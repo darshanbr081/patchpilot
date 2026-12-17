@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: patchpilot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: GITHUB_PRIVATE_KEY
+        sync: false          # paste full PEM content in Render dashboard
+      - key: GITHUB_PRIVATE_KEY_PATH
+        value: ./private-key.pem
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: APP_ENV
+        value: production

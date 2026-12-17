@@ -1,0 +1,69 @@
+# .github/workflows/scrape.yml
+# ─────────────────────────────────────────────────────────────────────────────
+# Daily cron job: runs the changelog scraper, then auto-commits any new rules
+# to rules/deprecations.json.
+#
+# Schedule: 06:00 UTC every day (before most US teams start work).
+# Can also be triggered manually via "Run workflow" in the Actions tab.
+#
+# Required repository secrets:
+#   LLM_API_KEY     – Groq or Gemini free-tier API key
+#   GITHUB_TOKEN    – Automatically provided by GitHub Actions (no setup needed)
+#
+# Optional secrets:
+#   LLM_PROVIDER    – "groq" (default) or "gemini"
+#   GROQ_MODEL      – override the default llama3-70b-8192
+
+name: Scrape Library Changelogs
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 06:00 UTC daily
+  workflow_dispatch:        # allow manual trigger from Actions UI
+
+permissions:
+  contents: write           # needed to push the updated deprecations.json
+
+jobs:
+  scrape:
+    name: Fetch & Extract Breaking Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # ── 2. Set up Python ─────────────────────────────────────────────────────
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # ── 3. Install dependencies ───────────────────────────────────────────────
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # ── 4. Run the scraper ────────────────────────────────────────────────────
+      - name: Run changelog scraper
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER || 'groq' }}
+          GROQ_MODEL: ${{ secrets.GROQ_MODEL || 'llama3-70b-8192' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m scraper.fetch_releases
+
+      # ── 5. Commit changes (only if deprecations.json was updated) ─────────────
+      - name: Commit updated deprecations.json
+        run: |
+          git config user.name  "PatchPilot Scraper Bot"
+          git config user.email "bot@patchpilot.dev"
+          git add rules/deprecations.json
+          # Only commit if the file actually changed
+          git diff --cached --quiet || \
+            git commit -m "chore(rules): update deprecations.json [$(date -u +%Y-%m-%d)]"
+          git push
