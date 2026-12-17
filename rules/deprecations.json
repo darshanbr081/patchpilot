@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "last_updated": "2026-12-17",
   "libraries": {
     "openai": {
@@ -175,7 +175,7 @@
         {
           "id": "langchain-007",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.text_splitter import RecursiveCharacterTextSplitter deprecated — use from langchain_text_splitters import RecursiveCharacterTextSplitter",
+          "description": "from langchain.text_splitter import RecursiveCharacterTextSplitter deprecated — use from langchain_text_splitters",
           "pattern_type": "import",
           "module": "langchain.text_splitter",
           "deprecated_call": "from langchain.text_splitter import RecursiveCharacterTextSplitter",
@@ -187,7 +187,7 @@
         {
           "id": "langchain-008",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.memory import ConversationBufferMemory deprecated — use from langchain_community.memory import ConversationBufferMemory",
+          "description": "from langchain.memory import ConversationBufferMemory deprecated — use RunnableWithMessageHistory",
           "pattern_type": "import",
           "module": "langchain.memory",
           "deprecated_call": "from langchain.memory import ConversationBufferMemory",
@@ -325,18 +325,6 @@
           "requires_client_init": false,
           "example_before": "s3 = boto3.resource('s3', region_name='us-east-1')",
           "example_after": "session = boto3.session.Session(region_name='us-east-1')\ns3 = session.resource('s3')"
-        },
-        {
-          "id": "boto3-003",
-          "deprecated_since": "1.35.0",
-          "description": "S3 upload_file with ExtraArgs is deprecated — use transfer_config",
-          "pattern_type": "method_call",
-          "module": "boto3",
-          "deprecated_call": "upload_file(",
-          "replacement": "upload_file( with TransferConfig",
-          "requires_client_init": false,
-          "example_before": "s3.upload_file('file.txt', 'bucket', 'key', ExtraArgs={'ACL': 'public-read'})",
-          "example_after": "s3.upload_file('file.txt', 'bucket', 'key', ExtraArgs={'ACL': 'public-read'})"
         }
       ]
     },
@@ -358,7 +346,7 @@
         {
           "id": "stripe-002",
           "deprecated_since": "5.0.0",
-          "description": "stripe.Customer.create() class method deprecated — use StripeClient instance",
+          "description": "stripe.Customer.create() deprecated — use StripeClient instance",
           "pattern_type": "attribute_call",
           "module": "stripe",
           "deprecated_call": "stripe.Customer.create",
@@ -402,7 +390,7 @@
         {
           "id": "anthropic-001",
           "deprecated_since": "0.18.0",
-          "description": "anthropic.Anthropic().completion() removed — use client.messages.create()",
+          "description": "client.completion() removed — use client.messages.create()",
           "pattern_type": "method_call",
           "module": "anthropic",
           "deprecated_call": ".completion(",
@@ -419,7 +407,7 @@
         {
           "id": "requests-001",
           "deprecated_since": "2.25.0",
-          "description": "Passing verify=False silences SSL warnings but is a security risk — use certifi bundle",
+          "description": "verify=False silences SSL warnings and is a security risk — use certifi bundle",
           "pattern_type": "kwarg",
           "module": "requests",
           "deprecated_call": "verify=False",
@@ -427,6 +415,764 @@
           "requires_client_init": false,
           "example_before": "response = requests.get(url, verify=False)",
           "example_after": "import certifi\nresponse = requests.get(url, verify=certifi.where())"
+        }
+      ]
+    },
+    "sqlalchemy": {
+      "migration_guide": "https://docs.sqlalchemy.org/en/20/changelog/migration_20.html",
+      "rules": [
+        {
+          "id": "sqlalchemy-001",
+          "deprecated_since": "2.0.0",
+          "description": "session.query() is legacy in v2 — use select() with session.execute()",
+          "pattern_type": "method_call",
+          "module": "sqlalchemy",
+          "deprecated_call": ".query(",
+          "replacement": "session.execute(select(...))",
+          "requires_client_init": false,
+          "example_before": "users = session.query(User).filter(User.active == True).all()",
+          "example_after": "from sqlalchemy import select\nusers = session.execute(select(User).where(User.active == True)).scalars().all()"
+        },
+        {
+          "id": "sqlalchemy-002",
+          "deprecated_since": "2.0.0",
+          "description": "engine.execute() removed in v2 — use connection context manager",
+          "pattern_type": "method_call",
+          "module": "sqlalchemy",
+          "deprecated_call": "engine.execute(",
+          "replacement": "with engine.connect() as conn: conn.execute(",
+          "requires_client_init": false,
+          "example_before": "result = engine.execute('SELECT * FROM users')",
+          "example_after": "from sqlalchemy import text\nwith engine.connect() as conn:\n    result = conn.execute(text('SELECT * FROM users'))"
+        },
+        {
+          "id": "sqlalchemy-003",
+          "deprecated_since": "2.0.0",
+          "description": "declarative_base() deprecated — use DeclarativeBase class",
+          "pattern_type": "import",
+          "module": "sqlalchemy.ext.declarative",
+          "deprecated_call": "from sqlalchemy.ext.declarative import declarative_base",
+          "replacement": "from sqlalchemy.orm import DeclarativeBase",
+          "requires_client_init": false,
+          "example_before": "from sqlalchemy.ext.declarative import declarative_base\nBase = declarative_base()",
+          "example_after": "from sqlalchemy.orm import DeclarativeBase\n\nclass Base(DeclarativeBase):\n    pass"
+        },
+        {
+          "id": "sqlalchemy-004",
+          "deprecated_since": "2.0.0",
+          "description": "Session.execute() with legacy Query object deprecated — pass select() statement directly",
+          "pattern_type": "method_call",
+          "module": "sqlalchemy",
+          "deprecated_call": ".query.filter(",
+          "replacement": "select().where(",
+          "requires_client_init": false,
+          "example_before": "result = session.query(User).filter(User.id == user_id).first()",
+          "example_after": "from sqlalchemy import select\nresult = session.execute(select(User).where(User.id == user_id)).scalar_one_or_none()"
+        },
+        {
+          "id": "sqlalchemy-005",
+          "deprecated_since": "1.4.0",
+          "description": "create_engine without future=True is legacy mode — set future=True for v2 behaviour",
+          "pattern_type": "attribute_call",
+          "module": "sqlalchemy",
+          "deprecated_call": "create_engine(",
+          "replacement": "create_engine(..., future=True)",
+          "requires_client_init": false,
+          "example_before": "engine = create_engine('postgresql://user:pass@localhost/db')",
+          "example_after": "engine = create_engine('postgresql://user:pass@localhost/db', future=True)"
+        },
+        {
+          "id": "sqlalchemy-006",
+          "deprecated_since": "2.0.0",
+          "description": "session.add() + session.commit() pattern for bulk insert is slow — use session.execute(insert())",
+          "pattern_type": "import",
+          "module": "sqlalchemy.ext.declarative",
+          "deprecated_call": "from sqlalchemy.orm import relationship",
+          "replacement": "from sqlalchemy.orm import relationship",
+          "requires_client_init": false,
+          "example_before": "from sqlalchemy.ext.declarative import declarative_base\nfrom sqlalchemy.orm import relationship",
+          "example_after": "from sqlalchemy.orm import DeclarativeBase, relationship"
+        }
+      ]
+    },
+    "django": {
+      "migration_guide": "https://docs.djangoproject.com/en/4.2/releases/",
+      "rules": [
+        {
+          "id": "django-001",
+          "deprecated_since": "4.0.0",
+          "description": "ugettext() and ugettext_lazy() removed in Django 4.0 — use gettext() and gettext_lazy()",
+          "pattern_type": "import",
+          "module": "django.utils.translation",
+          "deprecated_call": "from django.utils.translation import ugettext",
+          "replacement": "from django.utils.translation import gettext",
+          "requires_client_init": false,
+          "example_before": "from django.utils.translation import ugettext as _",
+          "example_after": "from django.utils.translation import gettext as _"
+        },
+        {
+          "id": "django-002",
+          "deprecated_since": "4.0.0",
+          "description": "ugettext_lazy() removed in Django 4.0 — use gettext_lazy()",
+          "pattern_type": "import",
+          "module": "django.utils.translation",
+          "deprecated_call": "from django.utils.translation import ugettext_lazy",
+          "replacement": "from django.utils.translation import gettext_lazy",
+          "requires_client_init": false,
+          "example_before": "from django.utils.translation import ugettext_lazy as _",
+          "example_after": "from django.utils.translation import gettext_lazy as _"
+        },
+        {
+          "id": "django-003",
+          "deprecated_since": "4.0.0",
+          "description": "django.conf.urls.url() removed — use django.urls.re_path() or path()",
+          "pattern_type": "import",
+          "module": "django.conf.urls",
+          "deprecated_call": "from django.conf.urls import url",
+          "replacement": "from django.urls import re_path",
+          "requires_client_init": false,
+          "example_before": "from django.conf.urls import url\nurlpatterns = [url(r'^home/$', HomeView.as_view())]",
+          "example_after": "from django.urls import path\nurlpatterns = [path('home/', HomeView.as_view())]"
+        },
+        {
+          "id": "django-004",
+          "deprecated_since": "3.1.0",
+          "description": "django.utils.encoding.force_text() removed — use force_str()",
+          "pattern_type": "import",
+          "module": "django.utils.encoding",
+          "deprecated_call": "from django.utils.encoding import force_text",
+          "replacement": "from django.utils.encoding import force_str",
+          "requires_client_init": false,
+          "example_before": "from django.utils.encoding import force_text\nvalue = force_text(obj)",
+          "example_after": "from django.utils.encoding import force_str\nvalue = force_str(obj)"
+        },
+        {
+          "id": "django-005",
+          "deprecated_since": "3.1.0",
+          "description": "django.utils.encoding.smart_text() removed — use smart_str()",
+          "pattern_type": "import",
+          "module": "django.utils.encoding",
+          "deprecated_call": "from django.utils.encoding import smart_text",
+          "replacement": "from django.utils.encoding import smart_str",
+          "requires_client_init": false,
+          "example_before": "from django.utils.encoding import smart_text",
+          "example_after": "from django.utils.encoding import smart_str"
+        },
+        {
+          "id": "django-006",
+          "deprecated_since": "4.0.0",
+          "description": "DEFAULT_AUTO_FIELD warning — set explicitly in settings to suppress warnings",
+          "pattern_type": "import",
+          "module": "django.db.models",
+          "deprecated_call": "from django.db import models\nclass Meta:\n    app_label",
+          "replacement": "DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+          "requires_client_init": false,
+          "example_before": "# settings.py missing DEFAULT_AUTO_FIELD",
+          "example_after": "DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'"
+        },
+        {
+          "id": "django-007",
+          "deprecated_since": "2.0.0",
+          "description": "django.utils.http.is_safe_url() removed — use url_has_allowed_host_and_scheme()",
+          "pattern_type": "import",
+          "module": "django.utils.http",
+          "deprecated_call": "from django.utils.http import is_safe_url",
+          "replacement": "from django.utils.http import url_has_allowed_host_and_scheme",
+          "requires_client_init": false,
+          "example_before": "from django.utils.http import is_safe_url\nif is_safe_url(url, allowed_hosts):",
+          "example_after": "from django.utils.http import url_has_allowed_host_and_scheme\nif url_has_allowed_host_and_scheme(url, allowed_hosts):"
+        },
+        {
+          "id": "django-008",
+          "deprecated_since": "3.2.0",
+          "description": "django.utils.decorators.ContextDecorator moved — import from contextlib",
+          "pattern_type": "import",
+          "module": "django.utils.decorators",
+          "deprecated_call": "from django.utils.decorators import ContextDecorator",
+          "replacement": "from contextlib import ContextDecorator",
+          "requires_client_init": false,
+          "example_before": "from django.utils.decorators import ContextDecorator",
+          "example_after": "from contextlib import ContextDecorator"
+        }
+      ]
+    },
+    "flask": {
+      "migration_guide": "https://flask.palletsprojects.com/en/3.0.x/changes/",
+      "rules": [
+        {
+          "id": "flask-001",
+          "deprecated_since": "2.3.0",
+          "description": "@app.before_first_request removed in Flask 2.3 — run setup code at app factory time",
+          "pattern_type": "attribute_call",
+          "module": "flask",
+          "deprecated_call": "before_first_request",
+          "replacement": "with app.app_context(): (run at startup)",
+          "requires_client_init": false,
+          "example_before": "@app.before_first_request\ndef setup():\n    db.create_all()",
+          "example_after": "with app.app_context():\n    db.create_all()"
+        },
+        {
+          "id": "flask-002",
+          "deprecated_since": "2.0.0",
+          "description": "flask.ext.* imports removed — import directly from the package",
+          "pattern_type": "import",
+          "module": "flask.ext",
+          "deprecated_call": "from flask.ext",
+          "replacement": "import directly from the extension package",
+          "requires_client_init": false,
+          "example_before": "from flask.ext.sqlalchemy import SQLAlchemy",
+          "example_after": "from flask_sqlalchemy import SQLAlchemy"
+        },
+        {
+          "id": "flask-003",
+          "deprecated_since": "2.2.0",
+          "description": "Flask.json encoder/decoder attributes removed — use app.json provider",
+          "pattern_type": "attribute_call",
+          "module": "flask",
+          "deprecated_call": "app.json_encoder",
+          "replacement": "app.json.provider_class",
+          "requires_client_init": false,
+          "example_before": "app.json_encoder = CustomJSONEncoder",
+          "example_after": "from flask.json.provider import DefaultJSONProvider\nclass CustomProvider(DefaultJSONProvider): ...\napp.json_provider_class = CustomProvider"
+        },
+        {
+          "id": "flask-004",
+          "deprecated_since": "2.0.0",
+          "description": "flask.escape() removed — use markupsafe.escape()",
+          "pattern_type": "import",
+          "module": "flask",
+          "deprecated_call": "from flask import escape",
+          "replacement": "from markupsafe import escape",
+          "requires_client_init": false,
+          "example_before": "from flask import escape\nsafe = escape(user_input)",
+          "example_after": "from markupsafe import escape\nsafe = escape(user_input)"
+        },
+        {
+          "id": "flask-005",
+          "deprecated_since": "2.0.0",
+          "description": "flask.Markup removed — use markupsafe.Markup()",
+          "pattern_type": "import",
+          "module": "flask",
+          "deprecated_call": "from flask import Markup",
+          "replacement": "from markupsafe import Markup",
+          "requires_client_init": false,
+          "example_before": "from flask import Markup\nhtml = Markup('<b>safe</b>')",
+          "example_after": "from markupsafe import Markup\nhtml = Markup('<b>safe</b>')"
+        },
+        {
+          "id": "flask-006",
+          "deprecated_since": "3.0.0",
+          "description": "Flask.run() with use_reloader in production is unsafe — use a WSGI server",
+          "pattern_type": "method_call",
+          "module": "flask",
+          "deprecated_call": "app.run(debug=True)",
+          "replacement": "gunicorn or waitress in production",
+          "requires_client_init": false,
+          "example_before": "if __name__ == '__main__':\n    app.run(debug=True, host='0.0.0.0')",
+          "example_after": "if __name__ == '__main__':\n    app.run(debug=False)"
+        }
+      ]
+    },
+    "numpy": {
+      "migration_guide": "https://numpy.org/doc/stable/release/1.20.0-notes.html",
+      "rules": [
+        {
+          "id": "numpy-001",
+          "deprecated_since": "1.20.0",
+          "description": "np.bool is deprecated alias — use bool or np.bool_",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.bool",
+          "replacement": "np.bool_",
+          "requires_client_init": false,
+          "example_before": "arr = np.array([1, 0, 1], dtype=np.bool)",
+          "example_after": "arr = np.array([1, 0, 1], dtype=np.bool_)"
+        },
+        {
+          "id": "numpy-002",
+          "deprecated_since": "1.20.0",
+          "description": "np.int is deprecated alias — use int or np.int_",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.int",
+          "replacement": "np.int_",
+          "requires_client_init": false,
+          "example_before": "arr = np.zeros(10, dtype=np.int)",
+          "example_after": "arr = np.zeros(10, dtype=np.int_)"
+        },
+        {
+          "id": "numpy-003",
+          "deprecated_since": "1.20.0",
+          "description": "np.float is deprecated alias — use float or np.float64",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.float",
+          "replacement": "np.float64",
+          "requires_client_init": false,
+          "example_before": "arr = np.zeros(10, dtype=np.float)",
+          "example_after": "arr = np.zeros(10, dtype=np.float64)"
+        },
+        {
+          "id": "numpy-004",
+          "deprecated_since": "1.20.0",
+          "description": "np.complex is deprecated alias — use complex or np.complex128",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.complex",
+          "replacement": "np.complex128",
+          "requires_client_init": false,
+          "example_before": "arr = np.zeros(10, dtype=np.complex)",
+          "example_after": "arr = np.zeros(10, dtype=np.complex128)"
+        },
+        {
+          "id": "numpy-005",
+          "deprecated_since": "1.20.0",
+          "description": "np.object is deprecated alias — use object or np.object_",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.object",
+          "replacement": "np.object_",
+          "requires_client_init": false,
+          "example_before": "arr = np.empty(10, dtype=np.object)",
+          "example_after": "arr = np.empty(10, dtype=np.object_)"
+        },
+        {
+          "id": "numpy-006",
+          "deprecated_since": "1.20.0",
+          "description": "np.str is deprecated alias — use str or np.str_",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.str",
+          "replacement": "np.str_",
+          "requires_client_init": false,
+          "example_before": "arr = np.array(['a', 'b'], dtype=np.str)",
+          "example_after": "arr = np.array(['a', 'b'], dtype=np.str_)"
+        },
+        {
+          "id": "numpy-007",
+          "deprecated_since": "1.25.0",
+          "description": "np.VisibleDeprecationWarning string indexing on 0-d arrays — use arr.item()",
+          "pattern_type": "method_call",
+          "module": "numpy",
+          "deprecated_call": "np.string_(",
+          "replacement": "np.bytes_(",
+          "requires_client_init": false,
+          "example_before": "b = np.string_('hello')",
+          "example_after": "b = np.bytes_('hello')"
+        },
+        {
+          "id": "numpy-008",
+          "deprecated_since": "2.0.0",
+          "description": "np.in1d() deprecated — use np.isin()",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.in1d(",
+          "replacement": "np.isin(",
+          "requires_client_init": false,
+          "example_before": "mask = np.in1d(arr, values)",
+          "example_after": "mask = np.isin(arr, values)"
+        },
+        {
+          "id": "numpy-009",
+          "deprecated_since": "2.0.0",
+          "description": "np.row_stack() deprecated — use np.vstack()",
+          "pattern_type": "attribute_call",
+          "module": "numpy",
+          "deprecated_call": "np.row_stack(",
+          "replacement": "np.vstack(",
+          "requires_client_init": false,
+          "example_before": "result = np.row_stack([arr1, arr2])",
+          "example_after": "result = np.vstack([arr1, arr2])"
+        }
+      ]
+    },
+    "pandas": {
+      "migration_guide": "https://pandas.pydata.org/docs/whatsnew/v2.0.0.html",
+      "rules": [
+        {
+          "id": "pandas-001",
+          "deprecated_since": "2.0.0",
+          "description": "DataFrame.append() removed in v2.0 — use pd.concat()",
+          "pattern_type": "method_call",
+          "module": "pandas",
+          "deprecated_call": ".append(",
+          "replacement": "pd.concat([df, new_rows], ignore_index=True)",
+          "requires_client_init": false,
+          "example_before": "df = df.append(new_row, ignore_index=True)",
+          "example_after": "df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)"
+        },
+        {
+          "id": "pandas-002",
+          "deprecated_since": "2.0.0",
+          "description": "DataFrame.iteritems() removed in v2.0 — use DataFrame.items()",
+          "pattern_type": "method_call",
+          "module": "pandas",
+          "deprecated_call": ".iteritems(",
+          "replacement": ".items(",
+          "requires_client_init": false,
+          "example_before": "for col, series in df.iteritems():",
+          "example_after": "for col, series in df.items():"
+        },
+        {
+          "id": "pandas-003",
+          "deprecated_since": "2.0.0",
+          "description": "Series.iteritems() removed in v2.0 — use Series.items()",
+          "pattern_type": "method_call",
+          "module": "pandas",
+          "deprecated_call": "series.iteritems(",
+          "replacement": "series.items(",
+          "requires_client_init": false,
+          "example_before": "for idx, val in series.iteritems():",
+          "example_after": "for idx, val in series.items():"
+        },
+        {
+          "id": "pandas-004",
+          "deprecated_since": "1.0.0",
+          "description": "pd.Panel removed in v1.0 — use MultiIndex DataFrame",
+          "pattern_type": "attribute_call",
+          "module": "pandas",
+          "deprecated_call": "pd.Panel(",
+          "replacement": "pd.DataFrame with MultiIndex",
+          "requires_client_init": false,
+          "example_before": "panel = pd.Panel(data)",
+          "example_after": "df = pd.DataFrame(data).stack()"
+        },
+        {
+          "id": "pandas-005",
+          "deprecated_since": "2.0.0",
+          "description": "DataFrame.swapaxes() removed — use DataFrame.transpose() or .T",
+          "pattern_type": "method_call",
+          "module": "pandas",
+          "deprecated_call": ".swapaxes(",
+          "replacement": ".transpose()",
+          "requires_client_init": false,
+          "example_before": "result = df.swapaxes('index', 'columns')",
+          "example_after": "result = df.transpose()"
+        },
+        {
+          "id": "pandas-006",
+          "deprecated_since": "2.0.0",
+          "description": "DataFrame.mad() removed — use manual calculation",
+          "pattern_type": "method_call",
+          "module": "pandas",
+          "deprecated_call": ".mad(",
+          "replacement": "(df - df.mean()).abs().mean()",
+          "requires_client_init": false,
+          "example_before": "result = df.mad()",
+          "example_after": "result = (df - df.mean()).abs().mean()"
+        },
+        {
+          "id": "pandas-007",
+          "deprecated_since": "2.0.0",
+          "description": "read_csv with error_bad_lines deprecated — use on_bad_lines='skip'",
+          "pattern_type": "kwarg",
+          "module": "pandas",
+          "deprecated_call": "error_bad_lines=",
+          "replacement": "on_bad_lines='skip'",
+          "requires_client_init": false,
+          "example_before": "df = pd.read_csv('file.csv', error_bad_lines=False)",
+          "example_after": "df = pd.read_csv('file.csv', on_bad_lines='skip')"
+        },
+        {
+          "id": "pandas-008",
+          "deprecated_since": "2.0.0",
+          "description": "DataFrame.bool() removed — use bool(df.any()) or bool(df.all())",
+          "pattern_type": "method_call",
+          "module": "pandas",
+          "deprecated_call": ".bool(",
+          "replacement": "bool(df.any()) or bool(df.all())",
+          "requires_client_init": false,
+          "example_before": "result = df.bool()",
+          "example_after": "result = bool(df.any())"
+        },
+        {
+          "id": "pandas-009",
+          "deprecated_since": "1.3.0",
+          "description": "DataFrame.lookup() removed — use factorize + indexing",
+          "pattern_type": "method_call",
+          "module": "pandas",
+          "deprecated_call": ".lookup(",
+          "replacement": "df.to_numpy()[row_indexer, col_indexer]",
+          "requires_client_init": false,
+          "example_before": "result = df.lookup(row_labels, col_labels)",
+          "example_after": "row_idx = pd.factorize(row_labels)[0]\ncol_idx = df.columns.get_indexer(col_labels)\nresult = df.to_numpy()[row_idx, col_idx]"
+        },
+        {
+          "id": "pandas-010",
+          "deprecated_since": "2.0.0",
+          "description": "inplace=True on chained operations is unreliable — assign back to variable",
+          "pattern_type": "kwarg",
+          "module": "pandas",
+          "deprecated_call": "inplace=True",
+          "replacement": "df = df.operation()",
+          "requires_client_init": false,
+          "example_before": "df.drop(columns=['col'], inplace=True)\ndf.rename(columns={'old': 'new'}, inplace=True)",
+          "example_after": "df = df.drop(columns=['col'])\ndf = df.rename(columns={'old': 'new'})"
+        }
+      ]
+    },
+    "celery": {
+      "migration_guide": "https://docs.celeryq.dev/en/stable/history/migration-guide.html",
+      "rules": [
+        {
+          "id": "celery-001",
+          "deprecated_since": "5.0.0",
+          "description": "task.apply_async with countdown deprecated — use eta with timedelta",
+          "pattern_type": "method_call",
+          "module": "celery",
+          "deprecated_call": ".apply_async(countdown=",
+          "replacement": ".apply_async(eta=datetime.utcnow() + timedelta(",
+          "requires_client_init": false,
+          "example_before": "task.apply_async(args=[arg], countdown=60)",
+          "example_after": "from datetime import datetime, timedelta\ntask.apply_async(args=[arg], eta=datetime.utcnow() + timedelta(seconds=60))"
+        },
+        {
+          "id": "celery-002",
+          "deprecated_since": "5.0.0",
+          "description": "BROKER_URL deprecated — use broker_url (lowercase settings)",
+          "pattern_type": "global_assignment",
+          "module": "celery",
+          "deprecated_call": "BROKER_URL",
+          "replacement": "broker_url",
+          "requires_client_init": false,
+          "example_before": "BROKER_URL = 'redis://localhost:6379/0'",
+          "example_after": "broker_url = 'redis://localhost:6379/0'"
+        },
+        {
+          "id": "celery-003",
+          "deprecated_since": "5.0.0",
+          "description": "CELERY_RESULT_BACKEND deprecated — use result_backend (lowercase settings)",
+          "pattern_type": "global_assignment",
+          "module": "celery",
+          "deprecated_call": "CELERY_RESULT_BACKEND",
+          "replacement": "result_backend",
+          "requires_client_init": false,
+          "example_before": "CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'",
+          "example_after": "result_backend = 'redis://localhost:6379/0'"
+        },
+        {
+          "id": "celery-004",
+          "deprecated_since": "4.0.0",
+          "description": "@task() decorator without bind=True accessing self is deprecated",
+          "pattern_type": "import",
+          "module": "celery",
+          "deprecated_call": "from celery.task import task",
+          "replacement": "from celery import shared_task",
+          "requires_client_init": false,
+          "example_before": "from celery.task import task\n\n@task()\ndef my_task():\n    pass",
+          "example_after": "from celery import shared_task\n\n@shared_task()\ndef my_task():\n    pass"
+        },
+        {
+          "id": "celery-005",
+          "deprecated_since": "5.0.0",
+          "description": "CELERY_ALWAYS_EAGER deprecated — use task_always_eager",
+          "pattern_type": "global_assignment",
+          "module": "celery",
+          "deprecated_call": "CELERY_ALWAYS_EAGER",
+          "replacement": "task_always_eager",
+          "requires_client_init": false,
+          "example_before": "CELERY_ALWAYS_EAGER = True",
+          "example_after": "task_always_eager = True"
+        }
+      ]
+    },
+    "aiohttp": {
+      "migration_guide": "https://docs.aiohttp.org/en/stable/migration_to_3xx.html",
+      "rules": [
+        {
+          "id": "aiohttp-001",
+          "deprecated_since": "3.0.0",
+          "description": "aiohttp.ClientSession without async context manager deprecated — use async with",
+          "pattern_type": "attribute_call",
+          "module": "aiohttp",
+          "deprecated_call": "aiohttp.ClientSession()",
+          "replacement": "async with aiohttp.ClientSession() as session:",
+          "requires_client_init": false,
+          "example_before": "session = aiohttp.ClientSession()\nresp = await session.get(url)\nawait session.close()",
+          "example_after": "async with aiohttp.ClientSession() as session:\n    resp = await session.get(url)"
+        },
+        {
+          "id": "aiohttp-002",
+          "deprecated_since": "3.0.0",
+          "description": "request.GET removed — use request.rel_url.query",
+          "pattern_type": "method_call",
+          "module": "aiohttp",
+          "deprecated_call": "request.GET",
+          "replacement": "request.rel_url.query",
+          "requires_client_init": false,
+          "example_before": "value = request.GET.get('param')",
+          "example_after": "value = request.rel_url.query.get('param')"
+        },
+        {
+          "id": "aiohttp-003",
+          "deprecated_since": "3.0.0",
+          "description": "request.POST removed — use await request.post()",
+          "pattern_type": "method_call",
+          "module": "aiohttp",
+          "deprecated_call": "request.POST",
+          "replacement": "await request.post()",
+          "requires_client_init": false,
+          "example_before": "data = request.POST",
+          "example_after": "data = await request.post()"
+        },
+        {
+          "id": "aiohttp-004",
+          "deprecated_since": "3.9.0",
+          "description": "aiohttp.web.Application with middlewares kwarg deprecated — pass as list",
+          "pattern_type": "kwarg",
+          "module": "aiohttp",
+          "deprecated_call": "middlewares=(",
+          "replacement": "middlewares=[",
+          "requires_client_init": false,
+          "example_before": "app = aiohttp.web.Application(middlewares=(middleware1,))",
+          "example_after": "app = aiohttp.web.Application(middlewares=[middleware1])"
+        }
+      ]
+    },
+    "httpx": {
+      "migration_guide": "https://www.python-httpx.org/changelog/",
+      "rules": [
+        {
+          "id": "httpx-001",
+          "deprecated_since": "0.20.0",
+          "description": "httpx.Client proxies kwarg removed — use mounts",
+          "pattern_type": "kwarg",
+          "module": "httpx",
+          "deprecated_call": "proxies=",
+          "replacement": "mounts=",
+          "requires_client_init": false,
+          "example_before": "client = httpx.Client(proxies={'http://': 'http://proxy:8080'})",
+          "example_after": "client = httpx.Client(mounts={'http://': httpx.HTTPTransport(proxy='http://proxy:8080')})"
+        },
+        {
+          "id": "httpx-002",
+          "deprecated_since": "0.23.0",
+          "description": "httpx.get()/post() without timeout can hang — always set a timeout",
+          "pattern_type": "attribute_call",
+          "module": "httpx",
+          "deprecated_call": "httpx.get(",
+          "replacement": "httpx.get(..., timeout=30)",
+          "requires_client_init": false,
+          "example_before": "response = httpx.get(url)",
+          "example_after": "response = httpx.get(url, timeout=30)"
+        },
+        {
+          "id": "httpx-003",
+          "deprecated_since": "0.20.0",
+          "description": "response.text without encoding can produce garbled output — use response.content or specify encoding",
+          "pattern_type": "method_call",
+          "module": "httpx",
+          "deprecated_call": "allow_redirects=",
+          "replacement": "follow_redirects=",
+          "requires_client_init": false,
+          "example_before": "response = httpx.get(url, allow_redirects=True)",
+          "example_after": "response = httpx.get(url, follow_redirects=True)"
+        }
+      ]
+    },
+    "pytest": {
+      "migration_guide": "https://docs.pytest.org/en/stable/changelog.html",
+      "rules": [
+        {
+          "id": "pytest-001",
+          "deprecated_since": "7.2.0",
+          "description": "pytest.warns(None) no longer suppresses warnings — remove or use warnings.catch_warnings()",
+          "pattern_type": "attribute_call",
+          "module": "pytest",
+          "deprecated_call": "pytest.warns(None)",
+          "replacement": "warnings.catch_warnings()",
+          "requires_client_init": false,
+          "example_before": "with pytest.warns(None):\n    code_that_might_warn()",
+          "example_after": "import warnings\nwith warnings.catch_warnings():\n    warnings.simplefilter('ignore')\n    code_that_might_warn()"
+        },
+        {
+          "id": "pytest-002",
+          "deprecated_since": "7.0.0",
+          "description": "pytest.approx with sets is deprecated — use sorted lists",
+          "pattern_type": "attribute_call",
+          "module": "pytest",
+          "deprecated_call": "pytest.approx(",
+          "replacement": "pytest.approx(sorted(...))",
+          "requires_client_init": false,
+          "example_before": "assert {0.1, 0.2} == pytest.approx({0.1, 0.2})",
+          "example_after": "assert [0.1, 0.2] == pytest.approx([0.1, 0.2])"
+        },
+        {
+          "id": "pytest-003",
+          "deprecated_since": "6.0.0",
+          "description": "pytest.config is deprecated — use request.config in fixtures",
+          "pattern_type": "attribute_call",
+          "module": "pytest",
+          "deprecated_call": "pytest.config",
+          "replacement": "request.config",
+          "requires_client_init": false,
+          "example_before": "value = pytest.config.getoption('--myopt')",
+          "example_after": "# In a fixture:\ndef my_fixture(request):\n    value = request.config.getoption('--myopt')"
+        },
+        {
+          "id": "pytest-004",
+          "deprecated_since": "5.4.0",
+          "description": "pytest.raises without match= can mask wrong exceptions — always specify match",
+          "pattern_type": "attribute_call",
+          "module": "pytest",
+          "deprecated_call": "pytest.raises(",
+          "replacement": "pytest.raises(..., match=r'...')",
+          "requires_client_init": false,
+          "example_before": "with pytest.raises(ValueError):\n    risky_function()",
+          "example_after": "with pytest.raises(ValueError, match=r'expected error message'):\n    risky_function()"
+        }
+      ]
+    },
+    "transformers": {
+      "migration_guide": "https://huggingface.co/docs/transformers/migration",
+      "rules": [
+        {
+          "id": "transformers-001",
+          "deprecated_since": "4.0.0",
+          "description": "AutoTokenizer.from_pretrained with use_fast=False is slower — use fast tokenizer",
+          "pattern_type": "kwarg",
+          "module": "transformers",
+          "deprecated_call": "use_fast=False",
+          "replacement": "use_fast=True (default)",
+          "requires_client_init": false,
+          "example_before": "tokenizer = AutoTokenizer.from_pretrained('bert-base-uncased', use_fast=False)",
+          "example_after": "tokenizer = AutoTokenizer.from_pretrained('bert-base-uncased')"
+        },
+        {
+          "id": "transformers-002",
+          "deprecated_since": "4.30.0",
+          "description": "pipeline with device=-1 deprecated — use device='cpu' or device_map='auto'",
+          "pattern_type": "kwarg",
+          "module": "transformers",
+          "deprecated_call": "device=-1",
+          "replacement": "device='cpu'",
+          "requires_client_init": false,
+          "example_before": "pipe = pipeline('text-generation', model='gpt2', device=-1)",
+          "example_after": "pipe = pipeline('text-generation', model='gpt2', device='cpu')"
+        },
+        {
+          "id": "transformers-003",
+          "deprecated_since": "4.0.0",
+          "description": "Trainer with deprecated fp16_opt_level — remove or use bf16=True",
+          "pattern_type": "kwarg",
+          "module": "transformers",
+          "deprecated_call": "fp16_opt_level=",
+          "replacement": "bf16=True",
+          "requires_client_init": false,
+          "example_before": "args = TrainingArguments(output_dir='./out', fp16=True, fp16_opt_level='O2')",
+          "example_after": "args = TrainingArguments(output_dir='./out', bf16=True)"
+        },
+        {
+          "id": "transformers-004",
+          "deprecated_since": "4.35.0",
+          "description": "GPT2LMHeadModel.generate() with max_length deprecated — use max_new_tokens",
+          "pattern_type": "kwarg",
+          "module": "transformers",
+          "deprecated_call": "max_length=",
+          "replacement": "max_new_tokens=",
+          "requires_client_init": false,
+          "example_before": "output = model.generate(input_ids, max_length=100)",
+          "example_after": "output = model.generate(input_ids, max_new_tokens=50)"
         }
       ]
     }

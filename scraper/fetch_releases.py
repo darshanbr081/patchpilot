@@ -48,11 +48,23 @@ RULES_PATH = Path(__file__).parent.parent / "rules" / "deprecations.json"
 # ─── Libraries to watch ───────────────────────────────────────────────────────
 # Maps library name → GitHub repo (for release note fetching)
 WATCHED_LIBRARIES: dict[str, str] = {
-    "openai":    "openai/openai-python",
-    "langchain": "langchain-ai/langchain",
-    "pydantic":  "pydantic/pydantic",
-    "boto3":     "boto/boto3",
-    "stripe":    "stripe/stripe-python",
+    "openai":        "openai/openai-python",
+    "langchain":     "langchain-ai/langchain",
+    "pydantic":      "pydantic/pydantic",
+    "boto3":         "boto/boto3",
+    "stripe":        "stripe/stripe-python",
+    "anthropic":     "anthropics/anthropic-sdk-python",
+    "sqlalchemy":    "sqlalchemy/sqlalchemy",
+    "django":        "django/django",
+    "flask":         "pallets/flask",
+    "numpy":         "numpy/numpy",
+    "pandas":        "pandas-dev/pandas",
+    "celery":        "celery/celery",
+    "aiohttp":       "aio-libs/aiohttp",
+    "httpx":         "encode/httpx",
+    "pytest":        "pytest-dev/pytest",
+    "transformers":  "huggingface/transformers",
+    "requests":      "psf/requests",
 }
 
 # LLM config (reuse patcher settings)
