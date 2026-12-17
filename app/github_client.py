@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 # ─── Config ───────────────────────────────────────────────────────────────────
 
 APP_ID: int = int(os.environ["GITHUB_APP_ID"])
-_pem_path = Path(os.environ["GITHUB_PRIVATE_KEY_PATH"])
+_pem_path = Path(os.environ.get("GITHUB_PRIVATE_KEY_PATH", "./private-key.pem"))
 
 
 def _load_private_key() -> str:
