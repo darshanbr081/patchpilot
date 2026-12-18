@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_updated": "2026-12-17",
+  "last_updated": "2026-12-18",
   "libraries": {
     "openai": {
       "migration_guide": "https://github.com/openai/openai-python/discussions/742",
@@ -8,7 +8,7 @@
         {
           "id": "openai-001",
           "deprecated_since": "1.0.0",
-          "description": "openai.ChatCompletion.create() removed in v1.x — use client.chat.completions.create()",
+          "description": "openai.ChatCompletion.create() removed in v1.x \u2014 use client.chat.completions.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.ChatCompletion.create",
@@ -21,7 +21,7 @@
         {
           "id": "openai-002",
           "deprecated_since": "1.0.0",
-          "description": "openai.Completion.create() removed in v1.x — use client.completions.create()",
+          "description": "openai.Completion.create() removed in v1.x \u2014 use client.completions.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.Completion.create",
@@ -34,7 +34,7 @@
         {
           "id": "openai-003",
           "deprecated_since": "1.0.0",
-          "description": "openai.Embedding.create() removed in v1.x — use client.embeddings.create()",
+          "description": "openai.Embedding.create() removed in v1.x \u2014 use client.embeddings.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.Embedding.create",
@@ -47,7 +47,7 @@
         {
           "id": "openai-004",
           "deprecated_since": "1.0.0",
-          "description": "openai.api_key global assignment deprecated — pass api_key to OpenAI() constructor",
+          "description": "openai.api_key global assignment deprecated \u2014 pass api_key to OpenAI() constructor",
           "pattern_type": "global_assignment",
           "module": "openai",
           "deprecated_call": "openai.api_key",
@@ -59,7 +59,7 @@
         {
           "id": "openai-005",
           "deprecated_since": "1.0.0",
-          "description": "openai.Image.create() removed in v1.x — use client.images.generate()",
+          "description": "openai.Image.create() removed in v1.x \u2014 use client.images.generate()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.Image.create",
@@ -72,7 +72,7 @@
         {
           "id": "openai-006",
           "deprecated_since": "1.0.0",
-          "description": "openai.Audio.transcribe() removed in v1.x — use client.audio.transcriptions.create()",
+          "description": "openai.Audio.transcribe() removed in v1.x \u2014 use client.audio.transcriptions.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.Audio.transcribe",
@@ -85,7 +85,7 @@
         {
           "id": "openai-007",
           "deprecated_since": "1.0.0",
-          "description": "openai.Moderation.create() removed in v1.x — use client.moderations.create()",
+          "description": "openai.Moderation.create() removed in v1.x \u2014 use client.moderations.create()",
           "pattern_type": "attribute_call",
           "module": "openai",
           "deprecated_call": "openai.Moderation.create",
@@ -103,7 +103,7 @@
         {
           "id": "langchain-001",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.chat_models import ChatOpenAI deprecated — use from langchain_openai import ChatOpenAI",
+          "description": "from langchain.chat_models import ChatOpenAI deprecated \u2014 use from langchain_openai import ChatOpenAI",
           "pattern_type": "import",
           "module": "langchain.chat_models",
           "deprecated_call": "from langchain.chat_models import ChatOpenAI",
@@ -115,7 +115,7 @@
         {
           "id": "langchain-002",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.llms import OpenAI deprecated — use from langchain_openai import OpenAI",
+          "description": "from langchain.llms import OpenAI deprecated \u2014 use from langchain_openai import OpenAI",
           "pattern_type": "import",
           "module": "langchain.llms",
           "deprecated_call": "from langchain.llms import OpenAI",
@@ -127,7 +127,7 @@
         {
           "id": "langchain-003",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.embeddings import OpenAIEmbeddings deprecated — use from langchain_openai import OpenAIEmbeddings",
+          "description": "from langchain.embeddings import OpenAIEmbeddings deprecated \u2014 use from langchain_openai import OpenAIEmbeddings",
           "pattern_type": "import",
           "module": "langchain.embeddings",
           "deprecated_call": "from langchain.embeddings import OpenAIEmbeddings",
@@ -139,7 +139,7 @@
         {
           "id": "langchain-004",
           "deprecated_since": "0.3.0",
-          "description": "LLMChain is deprecated — use LCEL (prompt | llm | parser) instead",
+          "description": "LLMChain is deprecated \u2014 use LCEL (prompt | llm | parser) instead",
           "pattern_type": "import",
           "module": "langchain.chains",
           "deprecated_call": "from langchain.chains import LLMChain",
@@ -151,7 +151,7 @@
         {
           "id": "langchain-005",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.vectorstores import FAISS deprecated — use from langchain_community.vectorstores import FAISS",
+          "description": "from langchain.vectorstores import FAISS deprecated \u2014 use from langchain_community.vectorstores import FAISS",
           "pattern_type": "import",
           "module": "langchain.vectorstores",
           "deprecated_call": "from langchain.vectorstores import FAISS",
@@ -163,7 +163,7 @@
         {
           "id": "langchain-006",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.document_loaders import PyPDFLoader deprecated — use from langchain_community.document_loaders import PyPDFLoader",
+          "description": "from langchain.document_loaders import PyPDFLoader deprecated \u2014 use from langchain_community.document_loaders import PyPDFLoader",
           "pattern_type": "import",
           "module": "langchain.document_loaders",
           "deprecated_call": "from langchain.document_loaders import PyPDFLoader",
@@ -175,7 +175,7 @@
         {
           "id": "langchain-007",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.text_splitter import RecursiveCharacterTextSplitter deprecated — use from langchain_text_splitters",
+          "description": "from langchain.text_splitter import RecursiveCharacterTextSplitter deprecated \u2014 use from langchain_text_splitters",
           "pattern_type": "import",
           "module": "langchain.text_splitter",
           "deprecated_call": "from langchain.text_splitter import RecursiveCharacterTextSplitter",
@@ -187,7 +187,7 @@
         {
           "id": "langchain-008",
           "deprecated_since": "0.2.0",
-          "description": "from langchain.memory import ConversationBufferMemory deprecated — use RunnableWithMessageHistory",
+          "description": "from langchain.memory import ConversationBufferMemory deprecated \u2014 use RunnableWithMessageHistory",
           "pattern_type": "import",
           "module": "langchain.memory",
           "deprecated_call": "from langchain.memory import ConversationBufferMemory",
@@ -204,7 +204,7 @@
         {
           "id": "pydantic-001",
           "deprecated_since": "2.0.0",
-          "description": "validator decorator removed in v2 — use field_validator with @classmethod",
+          "description": "validator decorator removed in v2 \u2014 use field_validator with @classmethod",
           "pattern_type": "decorator_import",
           "module": "pydantic",
           "deprecated_call": "from pydantic import validator",
@@ -216,7 +216,7 @@
         {
           "id": "pydantic-002",
           "deprecated_since": "2.0.0",
-          "description": ".dict() method removed in v2 — use .model_dump()",
+          "description": ".dict() method removed in v2 \u2014 use .model_dump()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".dict()",
@@ -228,7 +228,7 @@
         {
           "id": "pydantic-003",
           "deprecated_since": "2.0.0",
-          "description": ".json() method removed in v2 — use .model_dump_json()",
+          "description": ".json() method removed in v2 \u2014 use .model_dump_json()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".json()",
@@ -240,7 +240,7 @@
         {
           "id": "pydantic-004",
           "deprecated_since": "2.0.0",
-          "description": ".parse_obj() classmethod removed in v2 — use .model_validate()",
+          "description": ".parse_obj() classmethod removed in v2 \u2014 use .model_validate()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".parse_obj(",
@@ -252,7 +252,7 @@
         {
           "id": "pydantic-005",
           "deprecated_since": "2.0.0",
-          "description": "class Config inside BaseModel removed in v2 — use model_config = ConfigDict(...)",
+          "description": "class Config inside BaseModel removed in v2 \u2014 use model_config = ConfigDict(...)",
           "pattern_type": "nested_class",
           "module": "pydantic",
           "deprecated_call": "class Config:",
@@ -264,7 +264,7 @@
         {
           "id": "pydantic-006",
           "deprecated_since": "2.0.0",
-          "description": ".parse_raw() classmethod removed in v2 — use .model_validate_json()",
+          "description": ".parse_raw() classmethod removed in v2 \u2014 use .model_validate_json()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".parse_raw(",
@@ -276,7 +276,7 @@
         {
           "id": "pydantic-007",
           "deprecated_since": "2.0.0",
-          "description": ".schema() classmethod removed in v2 — use .model_json_schema()",
+          "description": ".schema() classmethod removed in v2 \u2014 use .model_json_schema()",
           "pattern_type": "method_call",
           "module": "pydantic",
           "deprecated_call": ".schema()",
@@ -288,7 +288,7 @@
         {
           "id": "pydantic-008",
           "deprecated_since": "2.0.0",
-          "description": "root_validator removed in v2 — use model_validator",
+          "description": "root_validator removed in v2 \u2014 use model_validator",
           "pattern_type": "decorator_import",
           "module": "pydantic",
           "deprecated_call": "from pydantic import root_validator",
@@ -305,7 +305,7 @@
         {
           "id": "boto3-001",
           "deprecated_since": "1.26.0",
-          "description": "Passing region_name directly to boto3.client() is discouraged — use a Session",
+          "description": "Passing region_name directly to boto3.client() is discouraged \u2014 use a Session",
           "pattern_type": "kwarg",
           "module": "boto3",
           "deprecated_call": "boto3.client(",
@@ -317,7 +317,7 @@
         {
           "id": "boto3-002",
           "deprecated_since": "1.26.0",
-          "description": "Passing region_name directly to boto3.resource() is discouraged — use a Session",
+          "description": "Passing region_name directly to boto3.resource() is discouraged \u2014 use a Session",
           "pattern_type": "kwarg",
           "module": "boto3",
           "deprecated_call": "boto3.resource(",
@@ -334,7 +334,7 @@
         {
           "id": "stripe-001",
           "deprecated_since": "5.0.0",
-          "description": "stripe.api_key global assignment deprecated — use StripeClient",
+          "description": "stripe.api_key global assignment deprecated \u2014 use StripeClient",
           "pattern_type": "global_assignment",
           "module": "stripe",
           "deprecated_call": "stripe.api_key",
@@ -346,7 +346,7 @@
         {
           "id": "stripe-002",
           "deprecated_since": "5.0.0",
-          "description": "stripe.Customer.create() deprecated — use StripeClient instance",
+          "description": "stripe.Customer.create() deprecated \u2014 use StripeClient instance",
           "pattern_type": "attribute_call",
           "module": "stripe",
           "deprecated_call": "stripe.Customer.create",
@@ -359,7 +359,7 @@
         {
           "id": "stripe-003",
           "deprecated_since": "5.0.0",
-          "description": "stripe.PaymentIntent.create() deprecated — use client.payment_intents.create()",
+          "description": "stripe.PaymentIntent.create() deprecated \u2014 use client.payment_intents.create()",
           "pattern_type": "attribute_call",
           "module": "stripe",
           "deprecated_call": "stripe.PaymentIntent.create",
@@ -372,7 +372,7 @@
         {
           "id": "stripe-004",
           "deprecated_since": "5.0.0",
-          "description": "stripe.Charge.create() deprecated — use client.charges.create()",
+          "description": "stripe.Charge.create() deprecated \u2014 use client.charges.create()",
           "pattern_type": "attribute_call",
           "module": "stripe",
           "deprecated_call": "stripe.Charge.create",
@@ -390,7 +390,7 @@
         {
           "id": "anthropic-001",
           "deprecated_since": "0.18.0",
-          "description": "client.completion() removed — use client.messages.create()",
+          "description": "client.completion() removed \u2014 use client.messages.create()",
           "pattern_type": "method_call",
           "module": "anthropic",
           "deprecated_call": ".completion(",
@@ -407,7 +407,7 @@
         {
           "id": "requests-001",
           "deprecated_since": "2.25.0",
-          "description": "verify=False silences SSL warnings and is a security risk — use certifi bundle",
+          "description": "verify=False silences SSL warnings and is a security risk \u2014 use certifi bundle",
           "pattern_type": "kwarg",
           "module": "requests",
           "deprecated_call": "verify=False",
@@ -424,7 +424,7 @@
         {
           "id": "sqlalchemy-001",
           "deprecated_since": "2.0.0",
-          "description": "session.query() is legacy in v2 — use select() with session.execute()",
+          "description": "session.query() is legacy in v2 \u2014 use select() with session.execute()",
           "pattern_type": "method_call",
           "module": "sqlalchemy",
           "deprecated_call": ".query(",
@@ -436,7 +436,7 @@
         {
           "id": "sqlalchemy-002",
           "deprecated_since": "2.0.0",
-          "description": "engine.execute() removed in v2 — use connection context manager",
+          "description": "engine.execute() removed in v2 \u2014 use connection context manager",
           "pattern_type": "method_call",
           "module": "sqlalchemy",
           "deprecated_call": "engine.execute(",
@@ -448,7 +448,7 @@
         {
           "id": "sqlalchemy-003",
           "deprecated_since": "2.0.0",
-          "description": "declarative_base() deprecated — use DeclarativeBase class",
+          "description": "declarative_base() deprecated \u2014 use DeclarativeBase class",
           "pattern_type": "import",
           "module": "sqlalchemy.ext.declarative",
           "deprecated_call": "from sqlalchemy.ext.declarative import declarative_base",
@@ -460,7 +460,7 @@
         {
           "id": "sqlalchemy-004",
           "deprecated_since": "2.0.0",
-          "description": "Session.execute() with legacy Query object deprecated — pass select() statement directly",
+          "description": "Session.execute() with legacy Query object deprecated \u2014 pass select() statement directly",
           "pattern_type": "method_call",
           "module": "sqlalchemy",
           "deprecated_call": ".query.filter(",
@@ -472,7 +472,7 @@
         {
           "id": "sqlalchemy-005",
           "deprecated_since": "1.4.0",
-          "description": "create_engine without future=True is legacy mode — set future=True for v2 behaviour",
+          "description": "create_engine without future=True is legacy mode \u2014 set future=True for v2 behaviour",
           "pattern_type": "attribute_call",
           "module": "sqlalchemy",
           "deprecated_call": "create_engine(",
@@ -484,7 +484,7 @@
         {
           "id": "sqlalchemy-006",
           "deprecated_since": "2.0.0",
-          "description": "session.add() + session.commit() pattern for bulk insert is slow — use session.execute(insert())",
+          "description": "session.add() + session.commit() pattern for bulk insert is slow \u2014 use session.execute(insert())",
           "pattern_type": "import",
           "module": "sqlalchemy.ext.declarative",
           "deprecated_call": "from sqlalchemy.orm import relationship",
@@ -501,7 +501,7 @@
         {
           "id": "django-001",
           "deprecated_since": "4.0.0",
-          "description": "ugettext() and ugettext_lazy() removed in Django 4.0 — use gettext() and gettext_lazy()",
+          "description": "ugettext() and ugettext_lazy() removed in Django 4.0 \u2014 use gettext() and gettext_lazy()",
           "pattern_type": "import",
           "module": "django.utils.translation",
           "deprecated_call": "from django.utils.translation import ugettext",
@@ -513,7 +513,7 @@
         {
           "id": "django-002",
           "deprecated_since": "4.0.0",
-          "description": "ugettext_lazy() removed in Django 4.0 — use gettext_lazy()",
+          "description": "ugettext_lazy() removed in Django 4.0 \u2014 use gettext_lazy()",
           "pattern_type": "import",
           "module": "django.utils.translation",
           "deprecated_call": "from django.utils.translation import ugettext_lazy",
@@ -525,7 +525,7 @@
         {
           "id": "django-003",
           "deprecated_since": "4.0.0",
-          "description": "django.conf.urls.url() removed — use django.urls.re_path() or path()",
+          "description": "django.conf.urls.url() removed \u2014 use django.urls.re_path() or path()",
           "pattern_type": "import",
           "module": "django.conf.urls",
           "deprecated_call": "from django.conf.urls import url",
@@ -537,7 +537,7 @@
         {
           "id": "django-004",
           "deprecated_since": "3.1.0",
-          "description": "django.utils.encoding.force_text() removed — use force_str()",
+          "description": "django.utils.encoding.force_text() removed \u2014 use force_str()",
           "pattern_type": "import",
           "module": "django.utils.encoding",
           "deprecated_call": "from django.utils.encoding import force_text",
@@ -549,7 +549,7 @@
         {
           "id": "django-005",
           "deprecated_since": "3.1.0",
-          "description": "django.utils.encoding.smart_text() removed — use smart_str()",
+          "description": "django.utils.encoding.smart_text() removed \u2014 use smart_str()",
           "pattern_type": "import",
           "module": "django.utils.encoding",
           "deprecated_call": "from django.utils.encoding import smart_text",
@@ -561,7 +561,7 @@
         {
           "id": "django-006",
           "deprecated_since": "4.0.0",
-          "description": "DEFAULT_AUTO_FIELD warning — set explicitly in settings to suppress warnings",
+          "description": "DEFAULT_AUTO_FIELD warning \u2014 set explicitly in settings to suppress warnings",
           "pattern_type": "import",
           "module": "django.db.models",
           "deprecated_call": "from django.db import models\nclass Meta:\n    app_label",
@@ -573,7 +573,7 @@
         {
           "id": "django-007",
           "deprecated_since": "2.0.0",
-          "description": "django.utils.http.is_safe_url() removed — use url_has_allowed_host_and_scheme()",
+          "description": "django.utils.http.is_safe_url() removed \u2014 use url_has_allowed_host_and_scheme()",
           "pattern_type": "import",
           "module": "django.utils.http",
           "deprecated_call": "from django.utils.http import is_safe_url",
@@ -585,7 +585,7 @@
         {
           "id": "django-008",
           "deprecated_since": "3.2.0",
-          "description": "django.utils.decorators.ContextDecorator moved — import from contextlib",
+          "description": "django.utils.decorators.ContextDecorator moved \u2014 import from contextlib",
           "pattern_type": "import",
           "module": "django.utils.decorators",
           "deprecated_call": "from django.utils.decorators import ContextDecorator",
@@ -602,7 +602,7 @@
         {
           "id": "flask-001",
           "deprecated_since": "2.3.0",
-          "description": "@app.before_first_request removed in Flask 2.3 — run setup code at app factory time",
+          "description": "@app.before_first_request removed in Flask 2.3 \u2014 run setup code at app factory time",
           "pattern_type": "attribute_call",
           "module": "flask",
           "deprecated_call": "before_first_request",
@@ -614,7 +614,7 @@
         {
           "id": "flask-002",
           "deprecated_since": "2.0.0",
-          "description": "flask.ext.* imports removed — import directly from the package",
+          "description": "flask.ext.* imports removed \u2014 import directly from the package",
           "pattern_type": "import",
           "module": "flask.ext",
           "deprecated_call": "from flask.ext",
@@ -626,7 +626,7 @@
         {
           "id": "flask-003",
           "deprecated_since": "2.2.0",
-          "description": "Flask.json encoder/decoder attributes removed — use app.json provider",
+          "description": "Flask.json encoder/decoder attributes removed \u2014 use app.json provider",
           "pattern_type": "attribute_call",
           "module": "flask",
           "deprecated_call": "app.json_encoder",
@@ -638,7 +638,7 @@
         {
           "id": "flask-004",
           "deprecated_since": "2.0.0",
-          "description": "flask.escape() removed — use markupsafe.escape()",
+          "description": "flask.escape() removed \u2014 use markupsafe.escape()",
           "pattern_type": "import",
           "module": "flask",
           "deprecated_call": "from flask import escape",
@@ -650,7 +650,7 @@
         {
           "id": "flask-005",
           "deprecated_since": "2.0.0",
-          "description": "flask.Markup removed — use markupsafe.Markup()",
+          "description": "flask.Markup removed \u2014 use markupsafe.Markup()",
           "pattern_type": "import",
           "module": "flask",
           "deprecated_call": "from flask import Markup",
@@ -662,7 +662,7 @@
         {
           "id": "flask-006",
           "deprecated_since": "3.0.0",
-          "description": "Flask.run() with use_reloader in production is unsafe — use a WSGI server",
+          "description": "Flask.run() with use_reloader in production is unsafe \u2014 use a WSGI server",
           "pattern_type": "method_call",
           "module": "flask",
           "deprecated_call": "app.run(debug=True)",
@@ -679,7 +679,7 @@
         {
           "id": "numpy-001",
           "deprecated_since": "1.20.0",
-          "description": "np.bool is deprecated alias — use bool or np.bool_",
+          "description": "np.bool is deprecated alias \u2014 use bool or np.bool_",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.bool",
@@ -691,7 +691,7 @@
         {
           "id": "numpy-002",
           "deprecated_since": "1.20.0",
-          "description": "np.int is deprecated alias — use int or np.int_",
+          "description": "np.int is deprecated alias \u2014 use int or np.int_",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.int",
@@ -703,7 +703,7 @@
         {
           "id": "numpy-003",
           "deprecated_since": "1.20.0",
-          "description": "np.float is deprecated alias — use float or np.float64",
+          "description": "np.float is deprecated alias \u2014 use float or np.float64",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.float",
@@ -715,7 +715,7 @@
         {
           "id": "numpy-004",
           "deprecated_since": "1.20.0",
-          "description": "np.complex is deprecated alias — use complex or np.complex128",
+          "description": "np.complex is deprecated alias \u2014 use complex or np.complex128",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.complex",
@@ -727,7 +727,7 @@
         {
           "id": "numpy-005",
           "deprecated_since": "1.20.0",
-          "description": "np.object is deprecated alias — use object or np.object_",
+          "description": "np.object is deprecated alias \u2014 use object or np.object_",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.object",
@@ -739,7 +739,7 @@
         {
           "id": "numpy-006",
           "deprecated_since": "1.20.0",
-          "description": "np.str is deprecated alias — use str or np.str_",
+          "description": "np.str is deprecated alias \u2014 use str or np.str_",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.str",
@@ -751,7 +751,7 @@
         {
           "id": "numpy-007",
           "deprecated_since": "1.25.0",
-          "description": "np.VisibleDeprecationWarning string indexing on 0-d arrays — use arr.item()",
+          "description": "np.VisibleDeprecationWarning string indexing on 0-d arrays \u2014 use arr.item()",
           "pattern_type": "method_call",
           "module": "numpy",
           "deprecated_call": "np.string_(",
@@ -763,7 +763,7 @@
         {
           "id": "numpy-008",
           "deprecated_since": "2.0.0",
-          "description": "np.in1d() deprecated — use np.isin()",
+          "description": "np.in1d() deprecated \u2014 use np.isin()",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.in1d(",
@@ -775,7 +775,7 @@
         {
           "id": "numpy-009",
           "deprecated_since": "2.0.0",
-          "description": "np.row_stack() deprecated — use np.vstack()",
+          "description": "np.row_stack() deprecated \u2014 use np.vstack()",
           "pattern_type": "attribute_call",
           "module": "numpy",
           "deprecated_call": "np.row_stack(",
@@ -792,7 +792,7 @@
         {
           "id": "pandas-001",
           "deprecated_since": "2.0.0",
-          "description": "DataFrame.append() removed in v2.0 — use pd.concat()",
+          "description": "DataFrame.append() removed in v2.0 \u2014 use pd.concat()",
           "pattern_type": "method_call",
           "module": "pandas",
           "deprecated_call": ".append(",
@@ -804,7 +804,7 @@
         {
           "id": "pandas-002",
           "deprecated_since": "2.0.0",
-          "description": "DataFrame.iteritems() removed in v2.0 — use DataFrame.items()",
+          "description": "DataFrame.iteritems() removed in v2.0 \u2014 use DataFrame.items()",
           "pattern_type": "method_call",
           "module": "pandas",
           "deprecated_call": ".iteritems(",
@@ -816,7 +816,7 @@
         {
           "id": "pandas-003",
           "deprecated_since": "2.0.0",
-          "description": "Series.iteritems() removed in v2.0 — use Series.items()",
+          "description": "Series.iteritems() removed in v2.0 \u2014 use Series.items()",
           "pattern_type": "method_call",
           "module": "pandas",
           "deprecated_call": "series.iteritems(",
@@ -828,7 +828,7 @@
         {
           "id": "pandas-004",
           "deprecated_since": "1.0.0",
-          "description": "pd.Panel removed in v1.0 — use MultiIndex DataFrame",
+          "description": "pd.Panel removed in v1.0 \u2014 use MultiIndex DataFrame",
           "pattern_type": "attribute_call",
           "module": "pandas",
           "deprecated_call": "pd.Panel(",
@@ -840,7 +840,7 @@
         {
           "id": "pandas-005",
           "deprecated_since": "2.0.0",
-          "description": "DataFrame.swapaxes() removed — use DataFrame.transpose() or .T",
+          "description": "DataFrame.swapaxes() removed \u2014 use DataFrame.transpose() or .T",
           "pattern_type": "method_call",
           "module": "pandas",
           "deprecated_call": ".swapaxes(",
@@ -852,7 +852,7 @@
         {
           "id": "pandas-006",
           "deprecated_since": "2.0.0",
-          "description": "DataFrame.mad() removed — use manual calculation",
+          "description": "DataFrame.mad() removed \u2014 use manual calculation",
           "pattern_type": "method_call",
           "module": "pandas",
           "deprecated_call": ".mad(",
@@ -864,7 +864,7 @@
         {
           "id": "pandas-007",
           "deprecated_since": "2.0.0",
-          "description": "read_csv with error_bad_lines deprecated — use on_bad_lines='skip'",
+          "description": "read_csv with error_bad_lines deprecated \u2014 use on_bad_lines='skip'",
           "pattern_type": "kwarg",
           "module": "pandas",
           "deprecated_call": "error_bad_lines=",
@@ -876,7 +876,7 @@
         {
           "id": "pandas-008",
           "deprecated_since": "2.0.0",
-          "description": "DataFrame.bool() removed — use bool(df.any()) or bool(df.all())",
+          "description": "DataFrame.bool() removed \u2014 use bool(df.any()) or bool(df.all())",
           "pattern_type": "method_call",
           "module": "pandas",
           "deprecated_call": ".bool(",
@@ -888,7 +888,7 @@
         {
           "id": "pandas-009",
           "deprecated_since": "1.3.0",
-          "description": "DataFrame.lookup() removed — use factorize + indexing",
+          "description": "DataFrame.lookup() removed \u2014 use factorize + indexing",
           "pattern_type": "method_call",
           "module": "pandas",
           "deprecated_call": ".lookup(",
@@ -900,7 +900,7 @@
         {
           "id": "pandas-010",
           "deprecated_since": "2.0.0",
-          "description": "inplace=True on chained operations is unreliable — assign back to variable",
+          "description": "inplace=True on chained operations is unreliable \u2014 assign back to variable",
           "pattern_type": "kwarg",
           "module": "pandas",
           "deprecated_call": "inplace=True",
@@ -917,7 +917,7 @@
         {
           "id": "celery-001",
           "deprecated_since": "5.0.0",
-          "description": "task.apply_async with countdown deprecated — use eta with timedelta",
+          "description": "task.apply_async with countdown deprecated \u2014 use eta with timedelta",
           "pattern_type": "method_call",
           "module": "celery",
           "deprecated_call": ".apply_async(countdown=",
@@ -929,7 +929,7 @@
         {
           "id": "celery-002",
           "deprecated_since": "5.0.0",
-          "description": "BROKER_URL deprecated — use broker_url (lowercase settings)",
+          "description": "BROKER_URL deprecated \u2014 use broker_url (lowercase settings)",
           "pattern_type": "global_assignment",
           "module": "celery",
           "deprecated_call": "BROKER_URL",
@@ -941,7 +941,7 @@
         {
           "id": "celery-003",
           "deprecated_since": "5.0.0",
-          "description": "CELERY_RESULT_BACKEND deprecated — use result_backend (lowercase settings)",
+          "description": "CELERY_RESULT_BACKEND deprecated \u2014 use result_backend (lowercase settings)",
           "pattern_type": "global_assignment",
           "module": "celery",
           "deprecated_call": "CELERY_RESULT_BACKEND",
@@ -965,7 +965,7 @@
         {
           "id": "celery-005",
           "deprecated_since": "5.0.0",
-          "description": "CELERY_ALWAYS_EAGER deprecated — use task_always_eager",
+          "description": "CELERY_ALWAYS_EAGER deprecated \u2014 use task_always_eager",
           "pattern_type": "global_assignment",
           "module": "celery",
           "deprecated_call": "CELERY_ALWAYS_EAGER",
@@ -982,7 +982,7 @@
         {
           "id": "aiohttp-001",
           "deprecated_since": "3.0.0",
-          "description": "aiohttp.ClientSession without async context manager deprecated — use async with",
+          "description": "aiohttp.ClientSession without async context manager deprecated \u2014 use async with",
           "pattern_type": "attribute_call",
           "module": "aiohttp",
           "deprecated_call": "aiohttp.ClientSession()",
@@ -994,7 +994,7 @@
         {
           "id": "aiohttp-002",
           "deprecated_since": "3.0.0",
-          "description": "request.GET removed — use request.rel_url.query",
+          "description": "request.GET removed \u2014 use request.rel_url.query",
           "pattern_type": "method_call",
           "module": "aiohttp",
           "deprecated_call": "request.GET",
@@ -1006,7 +1006,7 @@
         {
           "id": "aiohttp-003",
           "deprecated_since": "3.0.0",
-          "description": "request.POST removed — use await request.post()",
+          "description": "request.POST removed \u2014 use await request.post()",
           "pattern_type": "method_call",
           "module": "aiohttp",
           "deprecated_call": "request.POST",
@@ -1018,7 +1018,7 @@
         {
           "id": "aiohttp-004",
           "deprecated_since": "3.9.0",
-          "description": "aiohttp.web.Application with middlewares kwarg deprecated — pass as list",
+          "description": "aiohttp.web.Application with middlewares kwarg deprecated \u2014 pass as list",
           "pattern_type": "kwarg",
           "module": "aiohttp",
           "deprecated_call": "middlewares=(",
@@ -1035,7 +1035,7 @@
         {
           "id": "httpx-001",
           "deprecated_since": "0.20.0",
-          "description": "httpx.Client proxies kwarg removed — use mounts",
+          "description": "httpx.Client proxies kwarg removed \u2014 use mounts",
           "pattern_type": "kwarg",
           "module": "httpx",
           "deprecated_call": "proxies=",
@@ -1047,7 +1047,7 @@
         {
           "id": "httpx-002",
           "deprecated_since": "0.23.0",
-          "description": "httpx.get()/post() without timeout can hang — always set a timeout",
+          "description": "httpx.get()/post() without timeout can hang \u2014 always set a timeout",
           "pattern_type": "attribute_call",
           "module": "httpx",
           "deprecated_call": "httpx.get(",
@@ -1059,7 +1059,7 @@
         {
           "id": "httpx-003",
           "deprecated_since": "0.20.0",
-          "description": "response.text without encoding can produce garbled output — use response.content or specify encoding",
+          "description": "response.text without encoding can produce garbled output \u2014 use response.content or specify encoding",
           "pattern_type": "method_call",
           "module": "httpx",
           "deprecated_call": "allow_redirects=",
@@ -1076,7 +1076,7 @@
         {
           "id": "pytest-001",
           "deprecated_since": "7.2.0",
-          "description": "pytest.warns(None) no longer suppresses warnings — remove or use warnings.catch_warnings()",
+          "description": "pytest.warns(None) no longer suppresses warnings \u2014 remove or use warnings.catch_warnings()",
           "pattern_type": "attribute_call",
           "module": "pytest",
           "deprecated_call": "pytest.warns(None)",
@@ -1088,7 +1088,7 @@
         {
           "id": "pytest-002",
           "deprecated_since": "7.0.0",
-          "description": "pytest.approx with sets is deprecated — use sorted lists",
+          "description": "pytest.approx with sets is deprecated \u2014 use sorted lists",
           "pattern_type": "attribute_call",
           "module": "pytest",
           "deprecated_call": "pytest.approx(",
@@ -1100,7 +1100,7 @@
         {
           "id": "pytest-003",
           "deprecated_since": "6.0.0",
-          "description": "pytest.config is deprecated — use request.config in fixtures",
+          "description": "pytest.config is deprecated \u2014 use request.config in fixtures",
           "pattern_type": "attribute_call",
           "module": "pytest",
           "deprecated_call": "pytest.config",
@@ -1112,7 +1112,7 @@
         {
           "id": "pytest-004",
           "deprecated_since": "5.4.0",
-          "description": "pytest.raises without match= can mask wrong exceptions — always specify match",
+          "description": "pytest.raises without match= can mask wrong exceptions \u2014 always specify match",
           "pattern_type": "attribute_call",
           "module": "pytest",
           "deprecated_call": "pytest.raises(",
@@ -1129,7 +1129,7 @@
         {
           "id": "transformers-001",
           "deprecated_since": "4.0.0",
-          "description": "AutoTokenizer.from_pretrained with use_fast=False is slower — use fast tokenizer",
+          "description": "AutoTokenizer.from_pretrained with use_fast=False is slower \u2014 use fast tokenizer",
           "pattern_type": "kwarg",
           "module": "transformers",
           "deprecated_call": "use_fast=False",
@@ -1141,7 +1141,7 @@
         {
           "id": "transformers-002",
           "deprecated_since": "4.30.0",
-          "description": "pipeline with device=-1 deprecated — use device='cpu' or device_map='auto'",
+          "description": "pipeline with device=-1 deprecated \u2014 use device='cpu' or device_map='auto'",
           "pattern_type": "kwarg",
           "module": "transformers",
           "deprecated_call": "device=-1",
@@ -1153,7 +1153,7 @@
         {
           "id": "transformers-003",
           "deprecated_since": "4.0.0",
-          "description": "Trainer with deprecated fp16_opt_level — remove or use bf16=True",
+          "description": "Trainer with deprecated fp16_opt_level \u2014 remove or use bf16=True",
           "pattern_type": "kwarg",
           "module": "transformers",
           "deprecated_call": "fp16_opt_level=",
@@ -1165,7 +1165,7 @@
         {
           "id": "transformers-004",
           "deprecated_since": "4.35.0",
-          "description": "GPT2LMHeadModel.generate() with max_length deprecated — use max_new_tokens",
+          "description": "GPT2LMHeadModel.generate() with max_length deprecated \u2014 use max_new_tokens",
           "pattern_type": "kwarg",
           "module": "transformers",
           "deprecated_call": "max_length=",
