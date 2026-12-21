@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "last_updated": "2026-12-20",
+  "last_updated": "2026-12-21",
   "libraries": {
     "openai": {
       "migration_guide": "https://github.com/openai/openai-python/discussions/742",
